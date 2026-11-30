@@ -12,36 +12,51 @@ const SCENE_MAP = {
     'screen-sleep': 'SleepScene'
 };
 
-document.addEventListener('DOMContentLoaded', () => {
+function initApp() {
     // Si ya tiene nombre registrado, arrancar juego
-    if (!window.gameState.name) {
-        document.getElementById('start-screen').classList.add('active');
-        document.getElementById('game-container').classList.add('hidden');
+    if (!window.gameState || !window.gameState.name) {
+        const startScreen = document.getElementById('start-screen');
+        const gameContainer = document.getElementById('game-container');
+        if (startScreen) startScreen.classList.add('active');
+        if (gameContainer) gameContainer.classList.add('hidden');
     } else {
         startGame();
     }
     
     // Botones de pantalla inicial
-    document.getElementById('btn-start').addEventListener('click', () => {
-        document.getElementById('name-modal').classList.remove('hidden');
-    });
+    const btnStart = document.getElementById('btn-start');
+    if (btnStart) {
+        btnStart.addEventListener('click', () => {
+            const nameModal = document.getElementById('name-modal');
+            if (nameModal) nameModal.classList.remove('hidden');
+        });
+    }
     
-    document.getElementById('btn-how-to').addEventListener('click', () => {
-        alert("¡Bienvenido a Mi Perrito! Cuida a tu mascota: báñala con espuma interactiva, ponle accesorios kawaii, juega al parque lanzando la pelota con físicas, y hazlo descansar de noche. ¡Interactúa directamente en la pantalla!");
-    });
+    const btnHowTo = document.getElementById('btn-how-to');
+    if (btnHowTo) {
+        btnHowTo.addEventListener('click', () => {
+            alert("¡Bienvenido a Mi Perrito! Cuida a tu mascota: báñala con espuma interactiva, ponle accesorios kawaii, juega al parque lanzando la pelota con físicas, y hazlo descansar de noche. ¡Interactúa directamente en la pantalla!");
+        });
+    }
     
     // Guardar nombre y empezar
-    document.getElementById('btn-save-name').addEventListener('click', () => {
-        const nameInput = document.getElementById('pet-name-input').value.trim();
-        if (nameInput) {
-            window.gameState.name = nameInput;
-            saveState(window.gameState);
-            document.getElementById('start-screen').classList.remove('active');
-            document.getElementById('name-modal').classList.add('hidden');
-            startGame();
-            showPuppyMessage(`¡Hola! Soy tu perrito ${nameInput}`);
-        }
-    });
+    const btnSaveName = document.getElementById('btn-save-name');
+    if (btnSaveName) {
+        btnSaveName.addEventListener('click', () => {
+            const input = document.getElementById('pet-name-input');
+            const nameInput = input ? input.value.trim() : "";
+            if (nameInput) {
+                window.gameState.name = nameInput;
+                saveState(window.gameState);
+                const startScreen = document.getElementById('start-screen');
+                const nameModal = document.getElementById('name-modal');
+                if (startScreen) startScreen.classList.remove('active');
+                if (nameModal) nameModal.classList.add('hidden');
+                startGame();
+                showPuppyMessage(`¡Hola! Soy tu perrito ${nameInput}`);
+            }
+        });
+    }
     
     // Navegación entre actividades y cambio de escena Phaser
     const navButtons = document.querySelectorAll('.nav-btn');
@@ -65,7 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 targetScreen.classList.add('active');
             }
 
-            // Cambiar de escena en Phaser 3
+            // Cambiar de escena en Phaser 4
             const phaserSceneName = SCENE_MAP[target];
             if (phaserSceneName && typeof window.switchPhaserScene === 'function') {
                 window.switchPhaserScene(phaserSceneName);
@@ -86,25 +101,37 @@ document.addEventListener('DOMContentLoaded', () => {
             updateStat('cleanliness', -0.5);
         }
     }, 15000);
-});
+}
+
+// Ejecutar initApp de forma segura tanto si el DOM ya cargó como si está cargando
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initApp);
+} else {
+    initApp();
+}
 
 function startGame() {
-    document.getElementById('game-container').classList.remove('hidden');
-    document.getElementById('start-screen').classList.remove('active');
+    const gameContainer = document.getElementById('game-container');
+    const startScreen = document.getElementById('start-screen');
+    if (gameContainer) gameContainer.classList.remove('hidden');
+    if (startScreen) startScreen.classList.remove('active');
+    
     updateAllBars();
     
     const dayEl = document.getElementById('day-num');
-    if (dayEl) dayEl.textContent = window.gameState.days;
+    if (dayEl && window.gameState) dayEl.textContent = window.gameState.days;
     
     applyAccessoriesToAll();
 
-    // Arrancar el motor Phaser 3
+    // Arrancar el motor Phaser 4
     if (!window.phaserGame && typeof window.initPhaserGame === 'function') {
         window.initPhaserGame();
     }
 }
 
 window.updateStat = function(stat, amount, setExact = false) {
+    if (!window.gameState) return;
+
     if (setExact) {
         window.gameState[stat] = amount;
     } else {
@@ -120,6 +147,7 @@ window.updateStat = function(stat, amount, setExact = false) {
 };
 
 function updateAllBars() {
+    if (!window.gameState) return;
     const barH = document.getElementById('bar-happiness');
     const barC = document.getElementById('bar-cleanliness');
     const barE = document.getElementById('bar-energy');
