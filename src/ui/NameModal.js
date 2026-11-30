@@ -1,5 +1,6 @@
 import { audio } from '../core/AudioManager.js';
 import { gameState } from '../core/GameState.js';
+import { modalQueue } from './ModalQueue.js';
 
 /**
  * NameModal - Modal interactivo de adopción y nombramiento
@@ -152,6 +153,10 @@ export class NameModal {
     }
 
     open() {
+        modalQueue.enqueue(this, []);
+    }
+
+    openDirect() {
         if (!this.container) return;
         this.container.classList.remove('hidden');
         this.clearError();
@@ -169,6 +174,7 @@ export class NameModal {
         if (banner) banner.remove();
         const content = this.container.querySelector('.modal-content');
         if (content) content.classList.remove('celebrating');
+        modalQueue.notifyClosed(this);
     }
 }
 

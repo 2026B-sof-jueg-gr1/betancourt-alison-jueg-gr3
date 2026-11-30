@@ -1,5 +1,6 @@
 import { audio } from '../core/AudioManager.js';
 import { gameState } from '../core/GameState.js';
+import { modalQueue } from './ModalQueue.js';
 
 /**
  * MorningSummaryModal - Modal de resumen matutino tras despertar
@@ -27,6 +28,10 @@ export class MorningSummaryModal {
     }
 
     open() {
+        modalQueue.enqueue(this, []);
+    }
+
+    openDirect() {
         if (!this.container) return;
         const name = gameState.state.name || 'Tu perrita';
         const day = gameState.state.days || 1;
@@ -39,7 +44,6 @@ export class MorningSummaryModal {
         if (titleEl) titleEl.textContent = `¡Buenos días con ${name}! ☀️`;
 
         if (hasPajama) {
-            gameState.addBond(6); // +20% Vínculo bonus
             if (descEl) {
                 descEl.innerHTML = `${name} durmió calientita con su pijama favorita y descansó de maravilla.<br><br><span class="pajama-bonus-badge">✨ ¡Bono Pijama Acogedora: +20% Vínculo y descanso pleno! ✨</span>`;
             }
@@ -61,6 +65,7 @@ export class MorningSummaryModal {
         if (!this.container) return;
         this.container.classList.add('hidden');
         audio.playClick();
+        modalQueue.notifyClosed(this);
     }
 }
 

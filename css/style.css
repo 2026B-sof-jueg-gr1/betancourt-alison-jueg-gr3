@@ -44,16 +44,16 @@ input, textarea {
 
 #app {
     width: 100%;
-    max-width: 480px;
-    height: 100vh;
-    height: 100dvh;
-    max-height: 100%;
+    max-width: 430px;
+    height: min(100dvh, 840px);
+    max-height: 840px;
     background: white;
     position: relative;
-    box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    box-shadow: 0 0 25px rgba(0, 0, 0, 0.12);
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    margin: 0 auto;
 }
 
 .hidden { display: none !important; }
@@ -182,69 +182,60 @@ input, textarea {
 }
 
 /* ==========================================================================
-   JUEGO PRINCIPAL Y CONTENEDOR
+   JUEGO PRINCIPAL: LAYOUT FIJO EN 3 ZONAS RÍGIDAS (CERO EXPANSIONES/ENCOGIMIENTOS)
    ========================================================================== */
 #game-container {
+    width: 100%;
     height: 100%;
-    height: 100dvh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
     position: relative;
 }
 
-/* Barra Superior (Top Bar) */
-.top-bar {
+/* 1. HUD SUPERIOR FIJO (Barras Grandes Legibles + Vínculo + Controles) */
+.hud-superior-fijo {
     display: flex;
     flex-direction: column;
-    padding: 8px 12px;
-    padding-top: max(8px, env(safe-area-inset-top, 8px));
+    gap: 5px;
+    padding: 6px 10px;
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
+    border-bottom: 2.5px solid var(--cream);
     z-index: 25;
-    border-bottom: 3px solid var(--cream);
     flex-shrink: 0;
-    gap: 6px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-.top-bar-primary {
+.hud-row-vital-stats {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+    gap: 6px;
     width: 100%;
-    gap: 8px;
+    justify-content: space-between;
 }
 
-.top-bar-stats {
-    display: flex;
-    gap: 6px;
-    align-items: center;
+.stat-box {
     flex: 1;
-    min-width: 0;
-}
-
-.stat {
     display: flex;
     align-items: center;
     gap: 3px;
-    flex: 1;
     min-width: 0;
 }
 
-.icon {
-    font-size: 1rem;
+.stat-icon {
+    font-size: 0.95rem;
     line-height: 1;
     flex-shrink: 0;
 }
 
-.bar-bg {
-    flex-grow: 1;
-    height: 9px;
-    background: #eee;
-    border-radius: 5px;
+.bar-bg-thick {
+    flex: 1;
+    height: 11px;
+    background: #eae5de;
+    border-radius: 6px;
     overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.08);
     min-width: 20px;
 }
 
@@ -254,9 +245,10 @@ input, textarea {
     transition: width 0.3s ease;
 }
 
-.bar-fill.pink { background: #ff6b81; }
-.bar-fill.blue { background: #7bed9f; }
-.bar-fill.yellow { background: #eccc68; }
+.bar-fill.orange { background: linear-gradient(90deg, #ff9f43, #ee5253); }
+.bar-fill.blue { background: linear-gradient(90deg, #48dbfb, #0abde3); }
+.bar-fill.yellow { background: linear-gradient(90deg, #feca57, #ff9f43); }
+.bar-fill.pink { background: linear-gradient(90deg, #ff9ff3, #f368e0); }
 .bar-fill.purple { background: linear-gradient(90deg, #a29bfe, #6c5ce7); }
 
 /* Alerta visual suave cuando las necesidades caen por debajo del 25% */
@@ -275,98 +267,129 @@ input, textarea {
     }
 }
 
-.top-bar-actions {
-    display: flex;
-    gap: 5px;
-    align-items: center;
+.stat-val {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #5c4033;
+    min-width: 25px;
+    text-align: right;
     flex-shrink: 0;
 }
 
-/* Fila secundaria del HUD: Vínculo Emocional, Capítulo Activo y Día */
-.top-bar-bond-row {
+/* Fila 2 del HUD: Vínculo Afectivo y Capítulo Actual (Horizontal Completa y Legible) */
+.hud-row-chapter-bond {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     width: 100%;
-    gap: 8px;
-}
-
-.bond-info {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    white-space: nowrap;
-    flex-shrink: 0;
+    gap: 6px;
 }
 
 .bond-icon {
     font-size: 0.95rem;
+    flex-shrink: 0;
 }
 
-.chapter-tag {
-    font-size: 0.73rem;
-    font-weight: bold;
-    color: #6c5ce7;
-    background: #f1f0ff;
-    padding: 2px 7px;
-    border-radius: 10px;
-    border: 1px solid #dcd6f7;
-    white-space: nowrap;
-}
-
-.bond-bar-bg {
-    flex: 1;
-    min-width: 50px;
-    height: 8px;
-    background: #efeefa;
-    border-radius: 5px;
-    overflow: hidden;
-}
-
-.day-counter {
-    font-weight: bold;
-    color: var(--dark-brown);
-    font-size: 0.74rem;
+.chapter-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #5c3b8a;
+    background: #ede7f6;
+    border: 1px solid #d1c4e9;
+    border-radius: 8px;
+    padding: 2.5px 8px;
     white-space: nowrap;
     flex-shrink: 0;
-    background: var(--cream);
-    padding: 2px 7px;
-    border-radius: 10px;
-    border: 1px solid #ffd8a8;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
-/* Burbuja de Mensajes */
-.message-bubble {
-    position: absolute;
-    top: calc(58px + env(safe-area-inset-top, 0px));
-    left: 50%;
-    transform: translateX(-50%);
-    background: white;
-    border: 2px solid var(--pink);
-    border-radius: 20px;
-    padding: 8px 16px;
-    z-index: 20;
-    font-weight: bold;
-    color: var(--dark-brown);
-    font-size: clamp(0.85rem, 3vw, 1rem);
-    white-space: nowrap;
-    max-width: 90%;
+.bond-bar-bg-thick {
+    flex: 1 1 auto;
+    height: 10px;
+    background: #ede9f6;
+    border-radius: 5px;
     overflow: hidden;
-    text-overflow: ellipsis;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
-    animation: popIn 0.3s ease-out;
-    pointer-events: none;
+    min-width: 40px;
+    border: 1px solid rgba(108, 92, 231, 0.15);
 }
 
-@keyframes popIn {
-    from { transform: translateX(-50%) scale(0); opacity: 0; }
-    to { transform: translateX(-50%) scale(1); opacity: 1; }
+/* Fila 3 del HUD: Huellitas, Carnet de Vacunas, Día y Controles Rápidos */
+.hud-row-controls {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 6px;
 }
 
-/* ==========================================================================
-   ESCENARIO PHASER 3 Y PANTALLAS DE JUEGO
-   ========================================================================== */
-#phaser-game-stage {
+.hud-controls-spacer {
+    flex: 1 1 auto;
+}
+
+.hud-paws-badge {
+    background: #FFF3DC;
+    border: 1.5px solid #ffd8a8;
+    color: #5c4033;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.74rem;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.hud-btn-pill {
+    background: #E8F8F5;
+    border: 1.5px solid #A8E6CF;
+    color: #1b4d3e;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.74rem;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s;
+}
+
+.hud-btn-pill:hover {
+    background: #A8E6CF;
+    transform: translateY(-1px);
+}
+
+.day-badge-pill {
+    background: var(--cream);
+    border: 1px solid #ffd8a8;
+    color: var(--dark-brown);
+    font-size: 0.72rem;
+    font-weight: bold;
+    padding: 3px 7px;
+    border-radius: 8px;
+    white-space: nowrap;
+}
+
+.hud-circle-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #f1f2f6;
+    border: 1.5px solid #dcdde1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.18s;
+}
+
+.hud-circle-btn:hover {
+    background: #F8C8DC;
+    border-color: #f7a8c4;
+    transform: scale(1.08);
+}
+
+/* 2. ESCENARIO CENTRAL FIJO (Ocupa exactamente todo el espacio restante sin empujar) */
+.escenario-central-fijo {
     flex: 1 1 0;
     min-height: 0;
     width: 100%;
@@ -378,45 +401,418 @@ input, textarea {
     background: #fdf6f0;
 }
 
+#phaser-game-stage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1;
+}
+
 #phaser-game-stage canvas {
-    max-width: 100%;
-    max-height: 100%;
+    max-width: 100% !important;
+    max-height: 100% !important;
     object-fit: contain;
     display: block;
 }
 
-.game-screen {
-    flex: 0 0 auto;
+/* Globo de diálogo limpio de la perrita (z-index controlado dentro del escenario) */
+.puppy-speech-bubble {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 15;
+    background: #ffffff;
+    border: 2px solid var(--pink);
+    border-radius: 18px;
+    padding: 6px 14px;
+    font-weight: bold;
+    color: var(--dark-brown);
+    font-size: 0.82rem;
+    line-height: 1.35;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    pointer-events: none;
+    width: auto;
+    max-width: 90%;
+    white-space: normal;
+    word-wrap: break-word;
+    text-align: center;
+    animation: popIn 0.3s ease-out;
+}
+
+/* Capas de control interactivas para cada sala (Overlays en el fondo del escenario) */
+.room-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
     width: 100%;
-    position: relative;
+    z-index: 10;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.room-overlay:not(.active) {
+    display: none !important;
+}
+
+.room-overlay > * {
+    pointer-events: auto;
+}
+
+.room-hint-pill {
+    margin-bottom: 8px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1.5px solid #F8C8DC;
+    border-radius: 18px;
+    padding: 6px 14px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #5c4033;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    text-align: center;
+    max-width: 90%;
+}
+
+/* Pestaña Comida (Bandeja interactiva estilo Pou) */
+.kitchen-food-tray {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-top: 3px solid #A8E6CF;
+    border-radius: 20px 20px 0 0;
+    padding: 8px 10px 10px;
+    box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.06);
+}
+
+.tray-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #2d3436;
+    margin-bottom: 4px;
+    text-align: center;
+}
+
+.food-items-row {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 2px 2px 6px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.food-items-row::-webkit-scrollbar {
+    display: none;
+}
+
+.food-card {
+    background: #fdfbf7;
+    border: 1.5px solid #c8d6e5;
+    border-radius: 12px;
+    padding: 6px 8px;
+    min-width: 76px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+    flex-shrink: 0;
+}
+
+.food-card:hover {
+    background: #FFF3DC;
+    border-color: #ffd8a8;
+    transform: translateY(-2px);
+}
+
+.food-icon {
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+.food-name {
+    font-size: 0.70rem;
+    font-weight: 600;
+    color: #5c4033;
+    white-space: normal;
+    line-height: 1.15;
+    text-align: center;
+}
+
+.food-cost {
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: #e17055;
+}
+
+/* Baño */
+.bath-controls-bar {
+    width: 100%;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: 20px 20px 0 0;
+    border-top: 3px solid #C8E7F5;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Vestuario */
+.wardrobe-panel {
+    width: 100%;
+    background: #ffffff;
+    border-top: 3px solid #F8C8DC;
+    border-radius: 20px 20px 0 0;
+    padding: 8px 12px 10px;
+    max-height: 245px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.06);
+}
+
+.wardrobe-tabs-bar {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    padding: 2px 2px 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.wardrobe-tabs-bar::-webkit-scrollbar {
+    display: none;
+}
+
+.w-tab {
+    background: #fdfbf7;
+    border: 1.5px solid #e0d0c0;
+    border-radius: 12px;
+    padding: 4px 10px;
+    font-size: 0.74rem;
+    color: #5c4033;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+    font-weight: 600;
+}
+
+.w-tab:hover {
+    background: #ffeaa7;
+    border-color: #fdcb6e;
+    transform: translateY(-1px);
+}
+
+.w-tab.active {
+    background: #F8C8DC;
+    border-color: #ff7675;
+    color: #5c4033;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(248, 200, 220, 0.6);
+}
+
+.wardrobe-items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+    gap: 6px;
+    max-height: 130px;
+    overflow-y: auto;
+    padding: 2px;
+}
+
+.wardrobe-footer {
+    display: flex;
+    justify-content: center;
+    margin-top: 4px;
+    padding-top: 2px;
+}
+
+/* Biblioteca de Juegos (Hub de Minijuegos) */
+#screen-play.room-overlay {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: auto;
+    z-index: 12;
+    display: flex;
+    flex-direction: column;
+}
+
+.games-hub-panel {
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px 14px;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+.games-hub-header {
+    text-align: center;
+    margin-bottom: 6px;
+}
+
+.games-hub-header h3 {
+    font-size: 1.05rem;
+    color: #5c4033;
+    margin: 0;
+}
+
+.games-hub-header p {
+    font-size: 0.74rem;
+    color: #636e72;
+    margin-top: 2px;
+}
+
+.games-cards-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.game-hub-card {
+    background: #fdfbf7;
+    border: 2px solid #e0d0c0;
+    border-radius: 16px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.game-card-icon {
+    font-size: 1.8rem;
+    flex-shrink: 0;
+}
+
+.game-card-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.game-card-info h4 {
+    font-size: 0.88rem;
+    color: #5c4033;
+    margin: 0 0 2px 0;
+}
+
+.game-card-info p {
+    font-size: 0.72rem;
+    color: #636e72;
+    line-height: 1.3;
+    margin-bottom: 4px;
+}
+
+.game-card-stats {
+    display: flex;
+    gap: 8px;
+    font-size: 0.70rem;
+    flex-wrap: wrap;
+}
+
+.game-record {
+    color: #e67e22;
+    font-weight: bold;
+}
+
+.game-reward {
+    color: #27ae60;
+    font-weight: bold;
+}
+
+.btn-play-game {
+    padding: 8px 12px !important;
+    font-size: 0.78rem !important;
+    border-radius: 12px !important;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* Dormitorio */
+.sleep-controls-bar {
+    width: 100%;
+    padding: 12px 14px;
+    background: rgba(30, 39, 46, 0.90);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border-radius: 20px 20px 0 0;
+    border-top: 3px solid #57606f;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+/* 3. BARRA DE NAVEGACIÓN INFERIOR FIJA (6 BOTONES) */
+.barra-navegacion-inferior-fija {
+    height: 58px;
+    min-height: 58px;
+    max-height: 58px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background: #ffffff;
+    border-top: 2.5px solid var(--cream);
+    z-index: 20;
+    padding: 0 2px;
+    padding-bottom: max(0px, env(safe-area-inset-bottom, 0px));
+    flex-shrink: 0;
+}
+
+.nav-tab-btn {
+    flex: 1;
+    height: 100%;
+    background: none;
+    border: none;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: transparent;
-    padding: 6px 12px 10px;
-    z-index: 10;
+    gap: 1px;
+    cursor: pointer;
+    color: #5c4033;
+    transition: all 0.15s;
+    padding: 2px 0;
+    touch-action: manipulation;
 }
 
-.game-screen:not(.active) { display: none !important; }
-
-.room-hint {
-    padding: 8px 16px;
-    background: rgba(255, 255, 255, 0.9);
-    border-radius: 20px;
-    font-size: clamp(0.78rem, 2.5vw, 0.88rem);
-    color: var(--dark-brown);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    text-align: center;
+.nav-tab-btn .nav-icon {
+    font-size: 1.25rem;
+    line-height: 1;
 }
 
-#screen-room {
-    background: var(--cream) url('data:image/svg+xml;utf8,<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="2" fill="%23c69c78" opacity="0.3"/></svg>');
+.nav-tab-btn .nav-label {
+    font-size: 0.66rem;
+    font-weight: 600;
 }
-#screen-bath { background: var(--blue); }
-#screen-wardrobe { background: var(--lavender); }
-#screen-play { background: #a8e6cf; }
-#screen-sleep { background: #2c3e50; transition: background 1s; }
+
+.nav-tab-btn:hover {
+    background: #FFF9ED;
+}
+
+.nav-tab-btn.active {
+    background: #FFF3DC;
+    border-radius: 10px;
+    font-weight: 700;
+    color: #d35400;
+}
 
 /* Contenedor del Perrito */
 .puppy-container {
@@ -1410,27 +1806,32 @@ input, textarea {
 .accessory-card {
     background: #fdfbf7;
     border: 2px solid #e0d0c0;
-    border-radius: 14px;
+    border-radius: 16px;
     padding: 8px 6px;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 3px;
-    transition: all 0.2s;
+    transition: all 0.22s ease;
     position: relative;
     user-select: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
 }
 
 .accessory-card:hover {
     transform: translateY(-2px);
     border-color: #F8C8DC;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
 }
 
+/* Ítem seleccionado y equipado: Borde verde menta suave (#00b894) */
+.accessory-card.equipped,
 .accessory-card.active {
-    background: #FFF3DC;
-    border-color: #e84393;
-    box-shadow: 0 0 10px rgba(232, 67, 147, 0.4);
+    background: #e8f8f5;
+    border: 2.5px solid #00b894 !important;
+    box-shadow: 0 0 12px rgba(0, 184, 148, 0.45);
+    transform: scale(1.02);
 }
 
 .acc-icon {
@@ -1439,26 +1840,30 @@ input, textarea {
 }
 
 .acc-name {
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     color: #5c4033;
     font-weight: 600;
     text-align: center;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 85px;
+    white-space: normal;
+    line-height: 1.2;
+    min-height: 2.4em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
 }
 
 .acc-status-badge {
     font-size: 0.64rem;
-    padding: 1px 6px;
-    border-radius: 8px;
+    padding: 2px 7px;
+    border-radius: 10px;
     font-weight: bold;
 }
 
 .acc-status-badge.equipped {
-    background: #ff7675;
+    background: #00b894;
     color: #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 184, 148, 0.35);
 }
 
 .acc-status-badge.available {
@@ -1471,16 +1876,38 @@ input, textarea {
     color: #d35400;
 }
 
+/* Botón amplio y bien espaciado para Quitar todo */
+.wardrobe-btn-clear {
+    width: 85%;
+    max-width: 270px;
+    padding: 8px 16px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    border-radius: 16px;
+    background: #ffffff;
+    border: 2px solid #e0d0c0;
+    color: #5c4033;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.wardrobe-btn-clear:hover {
+    background: #ffeaa7;
+    border-color: #fdcb6e;
+    color: #2d3436;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(253, 203, 110, 0.35);
+}
+
 .wardrobe-actions {
     display: flex;
     justify-content: center;
     margin-top: 6px;
-}
-
-.wardrobe-actions .btn {
-    padding: 6px 14px;
-    font-size: 0.78rem;
-    border-radius: 14px;
 }
 
 /* ==========================================================================
@@ -1775,6 +2202,98 @@ input, textarea {
 @keyframes confettiFall {
     0% { transform: translateY(0) rotate(0deg); opacity: 1; }
     100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+}
+
+/* 4. Modal de Celebración de Avance de Capítulo */
+.chapter-card-container {
+    background: #ffffff;
+    width: 100%;
+    max-width: 440px;
+    border-radius: 26px;
+    padding: 24px 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    border: 4px solid #DDD2F5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    animation: fadeInModal 0.35s ease;
+}
+
+.chapter-icon {
+    font-size: 3.2rem;
+    animation: iconBounce 1.5s infinite ease-in-out;
+}
+
+.chapter-title {
+    font-size: 1.35rem;
+    color: #6c5ce7;
+    margin: 0;
+}
+
+.chapter-desc-box {
+    background: #F8F5FD;
+    border: 2px solid #DDD2F5;
+    border-radius: 16px;
+    padding: 14px 16px;
+    font-size: 0.82rem;
+    color: #4b3869;
+    line-height: 1.5;
+    text-align: left;
+    margin: 4px 0;
+    width: 100%;
+}
+
+.chapter-unlocks-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: #ffffff;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px dashed #a29bfe;
+    font-size: 0.8rem;
+    color: #2d3436;
+}
+
+.unlock-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Bloqueos por Capítulo en Minijuegos y Vestuario */
+.card-locked-cap {
+    opacity: 0.85;
+    background: #fdfbf7 !important;
+    border: 2px dashed #e2e8f0 !important;
+}
+
+.cap-lock-badge {
+    display: inline-block;
+    background: #FFF3DC;
+    border: 1px solid #fed384;
+    color: #d35400;
+    font-size: 0.72rem;
+    font-weight: bold;
+    padding: 3px 8px;
+    border-radius: 8px;
+    margin-top: 5px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.btn.locked-btn {
+    background: #e2e8f0 !important;
+    color: #718096 !important;
+    border-color: #cbd5e0 !important;
+    box-shadow: none !important;
+}
+
+.accessory-card.locked-cap {
+    opacity: 0.78;
+    background: #fdfbf7;
+    border: 1.5px dashed #dcdde1;
 }
 
 .room-action-bar {
@@ -2273,13 +2792,23 @@ input, textarea {
 
 .results-actions {
     display: flex;
-    gap: 10px;
+    flex-direction: row;
+    gap: 8px;
     width: 100%;
     margin-top: 6px;
+    justify-content: center;
+    align-items: center;
 }
 
-.results-actions button {
-    flex: 1;
-    padding: 12px 8px;
-    font-size: 0.86rem;
+.results-actions button,
+.btn-result-action {
+    flex: 1 1 50%;
+    white-space: nowrap;
+    padding: 10px 6px !important;
+    font-size: 0.82rem !important;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
 }

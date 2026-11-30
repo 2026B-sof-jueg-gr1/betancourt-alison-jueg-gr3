@@ -27,18 +27,45 @@ export class WardrobeScene extends Phaser.Scene {
             this.add.circle(x, 24, 14, 0xffe7a3, 0.35);
         }
 
-        // Tarima redonda
+        // Tarima redonda elevada para que la perrita luzca 100% visible sobre el cajón de vestuario
         const stage = this.add.graphics();
         stage.fillStyle(0xffffff, 0.7);
-        stage.fillEllipse(width / 2, height - 70, 240, 65);
+        stage.fillEllipse(width / 2, 210, 250, 60);
         stage.lineStyle(3, 0xffd125, 0.85);
-        stage.strokeEllipse(width / 2, height - 70, 240, 65);
+        stage.strokeEllipse(width / 2, 210, 250, 60);
 
-        // Perrita en la tarima
-        this.puppy = new Puppy(this, width / 2, height - 100);
+        // Perrita en el centro del espejo probador
+        this.puppy = new Puppy(this, width / 2, 160);
         this.puppy.on('pointerdown', () => this.puppy.pet());
 
         window.activePhaserScene = this;
+
+        // Limpieza de ciclo de vida al salir de la escena
+        this.events.once('shutdown', () => {
+            if (this.puppy) {
+                this.puppy.destroy();
+                this.puppy = null;
+            }
+            if (window.activePhaserScene === this) {
+                window.activePhaserScene = null;
+            }
+        });
+
+        this.onEnter();
+    }
+
+    onEnter() {
+        const { width } = this.scale;
+        window.activePhaserScene = this;
+        if (this.puppy && this.puppy.active) {
+            this.puppy.setPosition(width / 2, 160);
+            this.puppy.setVisible(true);
+            this.puppy.setAlpha(1);
+            this.puppy.angle = 0;
+            this.puppy.isBusy = false;
+            this.puppy.updatePhysicalStates();
+            this.puppy.updateAccessories();
+        }
     }
 
     onAccessoryEquipped() {
@@ -49,7 +76,7 @@ export class WardrobeScene extends Phaser.Scene {
 
             this.tweens.add({
                 targets: this.puppy,
-                scaleX: 1.08,
+                scaleX: 1.42,
                 duration: 150,
                 yoyo: true
             });

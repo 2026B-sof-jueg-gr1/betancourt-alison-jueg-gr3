@@ -1,4 +1,5 @@
 import { audio } from '../core/AudioManager.js';
+import { modalQueue } from './ModalQueue.js';
 
 /**
  * InstructionsModal - Modal con carrusel interactivo de 4 pasos
@@ -22,11 +23,11 @@ export class InstructionsModal {
             },
             {
                 badge: "Paso 2 de 4",
-                icon: "🎾",
+                icon: "🎮",
                 title: "Biblioteca de Juegos",
-                subtitle: "Físicas y Diversión en el Parque",
-                desc: "¡A los perritos les encanta ejercitarse! En el parque interactivo con motor físico Phaser 4, arrastra y lanza la pelota de tenis. Observa cómo tu perrita corre feliz tras ella, la atrapa y te la devuelve. También puedes moverte con las flechas del teclado.",
-                tips: "Tip: Cada atrapada incrementa enormemente su felicidad y fortalece su vínculo."
+                subtitle: "3 Minijuegos y Recompensas",
+                desc: "¡Entrena sus reflejos, memoria y agilidad para ganar Huellitas! Elige entre 3 minijuegos: 1) Atrapa la Pelota (mueve a tu perrita con flechas o touch para atrapar pelotas y premios con física), 2) Huellitas de Memoria (Simon Says musical de 4 colores con Web Audio API), y 3) Paseo en el Parque (runner 2D saltando charcos de lodo y recogiendo galletas doradas).",
+                tips: "Tip: ¡Cada partida otorga Huellitas para comprar vacunas y ropitas, además de subir su Vínculo!"
             },
             {
                 badge: "Paso 3 de 4",
@@ -181,6 +182,10 @@ export class InstructionsModal {
     }
 
     open() {
+        modalQueue.enqueue(this, []);
+    }
+
+    openDirect() {
         if (!this.container) return;
         this.currentStep = 0;
         this.container.classList.remove('hidden');
@@ -193,6 +198,7 @@ export class InstructionsModal {
         if (!this.container) return;
         this.container.classList.add('hidden');
         audio.playClick();
+        modalQueue.notifyClosed(this);
     }
 }
 

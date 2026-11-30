@@ -1,5 +1,6 @@
 import { audio } from '../core/AudioManager.js';
 import { gameState } from '../core/GameState.js';
+import { modalQueue } from './ModalQueue.js';
 
 export class PrologueModal {
     constructor() {
@@ -72,6 +73,11 @@ export class PrologueModal {
 
     open(onComplete) {
         this.onCompleteCallback = onComplete;
+        modalQueue.enqueue(this, [onComplete]);
+    }
+
+    openDirect(onComplete) {
+        this.onCompleteCallback = onComplete;
         this.currentStep = 0;
         if (!this.container) return;
 
@@ -93,6 +99,7 @@ export class PrologueModal {
 
         audio.playClick();
         gameState.setPrologueSeen(true);
+        modalQueue.notifyClosed(this);
 
         if (typeof this.onCompleteCallback === 'function') {
             this.onCompleteCallback();
@@ -259,7 +266,297 @@ export class PrologueModal {
         ctx.fillText('🐾✨', haloX, haloY + 45);
     }
 
-    // Viñeta 2: Tienda del barrio en el atardecer y la cajita humilde
+    /**
+     * Componente / Renderer unificado de la perrita Chibi 2.5D (coherente con el gameplay)
+     */
+    drawChibiPuppy(ctx, x, y, scale = 1, opts = {}) {
+        const {
+            isScared = false,
+            isDirty = false,
+            isHappy = true,
+            tailWag = 0,
+            shiver = 0,
+            jump = 0
+        } = opts;
+
+        ctx.save();
+        ctx.translate(x + shiver, y - jump);
+        ctx.scale(scale, scale);
+
+        // 1. Sombra de oclusión ambiental
+        const shadowGrad = ctx.createRadialGradient(0, 48, 4, 0, 48, 40);
+        shadowGrad.addColorStop(0, 'rgba(40, 30, 25, 0.32)');
+        shadowGrad.addColorStop(0.7, 'rgba(60, 45, 35, 0.1)');
+        shadowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = shadowGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 48, 38, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 2. Colita plumosa articulada (fotos reales)
+        ctx.save();
+        ctx.translate(-22, 22);
+        ctx.rotate(tailWag * 0.05);
+        ctx.fillStyle = isDirty ? '#c5ad86' : '#eedab8';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(-18, -12, -24, -28);
+        ctx.quadraticCurveTo(-10, -22, 4, -4);
+        ctx.closePath();
+        ctx.fill();
+        // Mechoncito claro en la punta
+        ctx.fillStyle = '#FFFDF8';
+        ctx.beginPath();
+        ctx.arc(-22, -26, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 3. Patitas traseras
+        ctx.fillStyle = isDirty ? '#ab936e' : '#cbb088';
+        ctx.beginPath();
+        ctx.ellipse(-26, 38, 11, 8, -0.2, 0, Math.PI * 2);
+        ctx.ellipse(26, 38, 11, 8, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 4. Cuerpo con gradiente trigo/arena 2.5D
+        const bodyGrad = ctx.createLinearGradient(0, -2, 0, 42);
+        bodyGrad.addColorStop(0, isDirty ? '#d8c29d' : '#faf0e0');
+        bodyGrad.addColorStop(0.5, isDirty ? '#c5ad86' : '#eedab8');
+        bodyGrad.addColorStop(1, isDirty ? '#ab936e' : '#be9e70');
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.moveTo(-22, 4);
+        ctx.bezierCurveTo(-30, 26, -26, 42, 0, 42);
+        ctx.bezierCurveTo(26, 42, 30, 26, 22, 4);
+        ctx.bezierCurveTo(14, -6, -14, -6, -22, 4);
+        ctx.fill();
+
+        // Mechones desgreñados (scruffy) en costados
+        ctx.fillStyle = isDirty ? '#ab936e' : '#d6ba8f';
+        [[-25, 20, -5], [-27, 30, -4], [25, 20, 5], [27, 30, 4]].forEach(([x, y, dx]) => {
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + dx, y + 3);
+            ctx.lineTo(x, y + 6);
+            ctx.fill();
+        });
+
+        // Pancita suave crema
+        const bellyGrad = ctx.createRadialGradient(0, 22, 2, 0, 22, 18);
+        bellyGrad.addColorStop(0, '#FFFDF8');
+        bellyGrad.addColorStop(0.85, '#FFF1DC');
+        bellyGrad.addColorStop(1, 'rgba(255, 241, 220, 0)');
+        ctx.fillStyle = bellyGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 22, 16, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Manchas de suciedad en cuerpo si aplica (Capítulo 1 / Rescate)
+        if (isDirty) {
+            ctx.fillStyle = 'rgba(92, 64, 51, 0.45)';
+            ctx.beginPath();
+            ctx.ellipse(-8, 16, 5, 4, 0.2, 0, Math.PI * 2);
+            ctx.ellipse(10, 24, 6, 4, -0.1, 0, Math.PI * 2);
+            ctx.ellipse(-12, 30, 4, 3, 0, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // 5. Patitas delanteras con almohadillas
+        ctx.fillStyle = '#fcefdc';
+        ctx.beginPath();
+        ctx.ellipse(-11, 41, 7, 5, 0, 0, Math.PI * 2);
+        ctx.ellipse(11, 41, 7, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffccd5';
+        ctx.beginPath();
+        ctx.arc(-11, 41, 2, 0, Math.PI * 2);
+        ctx.arc(11, 41, 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Pañoleta pastel si está sana y limpia (Viñeta 4 / Foto 3 real de la perrita)
+        if (!isDirty && isHappy) {
+            ctx.fillStyle = '#fbcfe8';
+            ctx.beginPath();
+            ctx.moveTo(-14, 6);
+            ctx.quadraticCurveTo(0, 10, 14, 6);
+            ctx.lineTo(0, 20);
+            ctx.closePath();
+            ctx.fill();
+            // Arcoíris pastel mini
+            ctx.strokeStyle = '#f472b6';
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.arc(0, 13, 4, Math.PI, 0, false);
+            ctx.stroke();
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.arc(0, 13, 3, Math.PI, 0, false);
+            ctx.stroke();
+            // Corazoncito lila en pañoleta
+            ctx.fillStyle = '#9b59b6';
+            ctx.beginPath();
+            ctx.arc(0, 16.5, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // 6. Cabeza
+        ctx.save();
+        ctx.translate(0, -18);
+
+        // Orejas caídas y peludas con puntas tostadas (fotos reales)
+        const earAngle = isScared ? 0.35 : (isHappy ? -0.12 : 0);
+        ctx.fillStyle = isDirty ? '#9e7a52' : '#a78156';
+        // Oreja izquierda
+        ctx.save();
+        ctx.translate(-26, -6);
+        ctx.rotate(-0.25 - earAngle);
+        ctx.beginPath();
+        ctx.ellipse(0, 16, 9, 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#846039';
+        ctx.beginPath();
+        ctx.arc(0, 26, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        // Oreja derecha
+        ctx.save();
+        ctx.translate(26, -6);
+        ctx.rotate(0.25 + earAngle);
+        ctx.beginPath();
+        ctx.ellipse(0, 16, 9, 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#846039';
+        ctx.beginPath();
+        ctx.arc(0, 26, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Mechones de pelaje en las mejillas (patillas scruffy)
+        ctx.fillStyle = isDirty ? '#c5ad86' : '#d6ba8f';
+        [[-28, 4, -6], [-30, 12, -7], [28, 4, 6], [30, 12, 7]].forEach(([x, y, dx]) => {
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + dx, y + 3);
+            ctx.lineTo(x, y + 6);
+            ctx.fill();
+        });
+
+        // Cráneo trigo/arena 2.5D
+        const headGrad = ctx.createRadialGradient(-6, -8, 4, 0, 0, 36);
+        headGrad.addColorStop(0, isDirty ? '#d8c29d' : '#faf0e0');
+        headGrad.addColorStop(0.65, isDirty ? '#c5ad86' : '#eedab8');
+        headGrad.addColorStop(1, isDirty ? '#ab936e' : '#be9e70');
+        ctx.fillStyle = headGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 34, 28, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Copete despeinado en coronilla
+        ctx.fillStyle = isDirty ? '#c5ad86' : '#eedab8';
+        [[-4, -26], [0, -28], [4, -26]].forEach(([x, y]) => {
+            ctx.beginPath();
+            ctx.moveTo(x - 2, -22);
+            ctx.lineTo(x, y);
+            ctx.lineTo(x + 2, -22);
+            ctx.fill();
+        });
+
+        // Corazón lila en la frente (si está limpia y feliz, marca real de Foto 3)
+        if (!isDirty && isHappy) {
+            ctx.fillStyle = '#9b59b6';
+            ctx.beginPath();
+            ctx.moveTo(0, -10);
+            ctx.bezierCurveTo(-5, -16, -9, -10, 0, -2);
+            ctx.bezierCurveTo(9, -10, 5, -16, 0, -10);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(-2, -11, 0.8, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Hocico crema
+        ctx.fillStyle = '#FFFDF8';
+        ctx.beginPath();
+        ctx.ellipse(0, 7, 15, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Manchas en cara si aplica
+        if (isDirty) {
+            ctx.fillStyle = 'rgba(92, 64, 51, 0.4)';
+            ctx.beginPath();
+            ctx.ellipse(-14, -6, 5, 4, 0, 0, Math.PI * 2);
+            ctx.ellipse(12, 6, 6, 3, 0.2, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Naricita negra tierna de botón con brillo especular
+        ctx.fillStyle = '#1e1e24';
+        ctx.beginPath();
+        ctx.ellipse(0, 3, 4, 2.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-1, 2, 0.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Boquita
+        ctx.strokeStyle = '#5c4033';
+        ctx.lineWidth = 1.8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        if (isScared) {
+            ctx.arc(0, 11, 3, Math.PI, 0, false); // tímida
+        } else {
+            ctx.arc(-3, 8, 3, 0, Math.PI * 0.85);
+            ctx.arc(3, 8, 3, Math.PI * 0.15, Math.PI);
+        }
+        ctx.stroke();
+
+        // Ojos
+        if (isScared) {
+            // Ojitos grandes y temerosos con brillo húmedo
+            ctx.fillStyle = '#2d3436';
+            ctx.beginPath();
+            ctx.ellipse(-13, -3, 5, 6, -0.08, 0, Math.PI * 2);
+            ctx.ellipse(13, -3, 5, 6, 0.08, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(-14, -5, 2.2, 0, Math.PI * 2);
+            ctx.arc(12, -5, 2.2, 0, Math.PI * 2);
+            ctx.arc(-11, -1, 1, 0, Math.PI * 2);
+            ctx.arc(15, -1, 1, 0, Math.PI * 2);
+            ctx.fill();
+        } else {
+            // Ojitos alegres y chispeantes
+            ctx.fillStyle = '#2d3436';
+            ctx.beginPath();
+            ctx.ellipse(-13, -3, 4.5, 5.5, 0, 0, Math.PI * 2);
+            ctx.ellipse(13, -3, 4.5, 5.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(-14.5, -5, 1.8, 0, Math.PI * 2);
+            ctx.arc(11.5, -5, 1.8, 0, Math.PI * 2);
+            ctx.arc(-11.5, -1.5, 0.9, 0, Math.PI * 2);
+            ctx.arc(14.5, -1.5, 0.9, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Rubor en mejillas
+        ctx.fillStyle = '#ffb6c1';
+        ctx.beginPath();
+        ctx.arc(-20, 5, 4.5, 0, Math.PI * 2);
+        ctx.arc(20, 5, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore(); // fin cabeza
+        ctx.restore(); // fin perrita
+    }
+
+    // Viñeta 2: Tienda del barrio en el atardecer y la cachorrita acurrucada junto a una manta
     drawVignette2(ctx, w, h, t) {
         const grad = ctx.createLinearGradient(0, 0, 0, h);
         grad.addColorStop(0, '#57606f');
@@ -293,33 +590,40 @@ export class PrologueModal {
         ctx.fillStyle = '#1e272e';
         ctx.fillRect(0, h - 60, w, 60);
 
-        // Cajita de cartón con la cachorrita
-        const boxX = 120;
-        const boxY = h - 75;
-        ctx.fillStyle = '#c69c78';
-        ctx.fillRect(boxX, boxY, 80, 50);
-        ctx.fillStyle = '#b88863';
-        ctx.fillRect(boxX - 5, boxY - 8, 90, 12);
+        // Mantita humilde y suave en el suelo junto a la pared
+        const blanketX = 115;
+        const blanketY = h - 55;
 
-        // Cachorrita temblando dentro
-        const shiver = Math.sin(t * 15) * 1.5;
-        ctx.fillStyle = '#d3a77d';
+        // Dobleces de la mantita
+        ctx.fillStyle = '#e8a598';
         ctx.beginPath();
-        ctx.arc(boxX + 40 + shiver, boxY + 10, 18, 0, Math.PI * 2);
+        ctx.ellipse(blanketX, blanketY, 52, 18, 0, 0, Math.PI * 2);
         ctx.fill();
-        // Ojitos temerosos
-        ctx.fillStyle = '#000000';
+        ctx.fillStyle = '#f8c8dc';
         ctx.beginPath();
-        ctx.arc(boxX + 34 + shiver, boxY + 8, 2.5, 0, Math.PI * 2);
-        ctx.arc(boxX + 46 + shiver, boxY + 8, 2.5, 0, Math.PI * 2);
+        ctx.ellipse(blanketX - 8, blanketY - 4, 40, 14, -0.05, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffeaa7';
+        ctx.beginPath();
+        ctx.ellipse(blanketX - 25, blanketY - 6, 18, 10, 0.1, 0, Math.PI * 2);
         ctx.fill();
 
-        // Gotitas suaves de lluvia/frío
+        // Cachorrita pequeñita, sucia y asustada acurrucada junto a la manta (NO caja cuadrada con ojos)
+        const shiver = Math.sin(t * 18) * 1.5;
+        this.drawChibiPuppy(ctx, blanketX + 6, blanketY - 14, 0.72, {
+            isScared: true,
+            isDirty: true,
+            isHappy: false,
+            tailWag: Math.sin(t * 10) * 4,
+            shiver: shiver
+        });
+
+        // Gotitas suaves de lluvia/frío en el ambiente
         ctx.strokeStyle = 'rgba(200, 231, 245, 0.4)';
         ctx.lineWidth = 1.5;
-        for (let i = 0; i < 15; i++) {
-            const rx = (i * 28 + (t * 120)) % w;
-            const ry = (i * 35 + (t * 180)) % (h - 60);
+        for (let i = 0; i < 18; i++) {
+            const rx = (i * 26 + (t * 120)) % w;
+            const ry = (i * 32 + (t * 180)) % (h - 60);
             ctx.beginPath();
             ctx.moveTo(rx, ry);
             ctx.lineTo(rx - 3, ry + 12);
@@ -327,7 +631,7 @@ export class PrologueModal {
         }
     }
 
-    // Viñeta 3: Escalera de la casa y la colita moviéndose
+    // Viñeta 3: Escalera de la casa y el primer encuentro con movimiento tímido
     drawVignette3(ctx, w, h, t) {
         // Fondo acogedor de la sala
         ctx.fillStyle = '#FFF3DC';
@@ -341,64 +645,34 @@ export class PrologueModal {
             ctx.strokeRect(0, step * 38, 120 - step * 18, 38);
         }
 
-        // Alfombra de la sala
+        // Alfombra suave de la sala
         ctx.fillStyle = '#F8C8DC';
         ctx.beginPath();
-        ctx.ellipse(260, h - 50, 110, 35, 0, 0, Math.PI * 2);
+        ctx.ellipse(260, h - 45, 110, 32, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Cachorrita con carita de susto pero moviendo la cola
+        // Cachorrita con diseño Chibi unificado: colita moviéndose rápido con emoción tímida
         const puppyX = 260;
-        const puppyY = h - 75;
+        const puppyY = h - 68;
+        const tailWag = Math.sin(t * 22) * 25;
 
-        // Colita moviéndose rápidamente con emoción tímida
-        const tailWag = Math.sin(t * 18) * 18;
-        ctx.strokeStyle = '#a07855';
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(puppyX + 22, puppyY + 10);
-        ctx.quadraticCurveTo(puppyX + 40, puppyY + 5 + tailWag, puppyX + 48, puppyY - 5 + tailWag);
-        ctx.stroke();
-
-        // Cuerpo
-        ctx.fillStyle = '#d3a77d';
-        ctx.beginPath();
-        ctx.ellipse(puppyX, puppyY + 8, 22, 16, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Cabeza
-        ctx.beginPath();
-        ctx.arc(puppyX - 8, puppyY - 10, 18, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Orejas caídas
-        ctx.fillStyle = '#a07855';
-        ctx.beginPath();
-        ctx.ellipse(puppyX - 22, puppyY - 8, 6, 14, -0.4, 0, Math.PI * 2);
-        ctx.ellipse(puppyX + 4, puppyY - 8, 6, 14, 0.4, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Ojitos grandes y tiernos con reflejo
-        ctx.fillStyle = '#000000';
-        ctx.beginPath();
-        ctx.arc(puppyX - 14, puppyY - 12, 3.5, 0, Math.PI * 2);
-        ctx.arc(puppyX - 2, puppyY - 12, 3.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(puppyX - 15, puppyY - 13, 1.2, 0, Math.PI * 2);
-        ctx.arc(puppyX - 3, puppyY - 13, 1.2, 0, Math.PI * 2);
-        ctx.fill();
+        this.drawChibiPuppy(ctx, puppyX, puppyY, 0.90, {
+            isScared: true,
+            isDirty: true,
+            isHappy: false,
+            tailWag: tailWag,
+            shiver: Math.sin(t * 8) * 0.8
+        });
 
         // Corazoncito flotando tímido
         const heartFloat = Math.sin(t * 4) * 8;
         ctx.fillStyle = '#ff7675';
-        ctx.font = '20px sans-serif';
+        ctx.font = '22px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('💖', puppyX - 8, puppyY - 35 + heartFloat);
+        ctx.fillText('💖', puppyX, puppyY - 58 + heartFloat);
     }
 
-    // Viñeta 4: Sanación y unión inseparable
+    // Viñeta 4: Sanación y unión inseparable (Perrita de cuerpo completo sentada feliz con aura cálida)
     drawVignette4(ctx, w, h, t) {
         // Resplandor cálido de amanecer
         const dawn = ctx.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, 200);
@@ -408,54 +682,54 @@ export class PrologueModal {
         ctx.fillStyle = dawn;
         ctx.fillRect(0, 0, w, h);
 
-        // Rayos de sol suaves
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+        // Rayos de sol suaves y cálidos
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
         for (let i = 0; i < 8; i++) {
             ctx.beginPath();
             ctx.moveTo(w / 2, h / 2);
-            const a1 = (i * Math.PI / 4) + t * 0.1;
-            const a2 = a1 + 0.15;
-            ctx.lineTo(w / 2 + Math.cos(a1) * 300, h / 2 + Math.sin(a1) * 300);
-            ctx.lineTo(w / 2 + Math.cos(a2) * 300, h / 2 + Math.sin(a2) * 300);
+            const a1 = (i * Math.PI / 4) + t * 0.08;
+            const a2 = a1 + 0.16;
+            ctx.lineTo(w / 2 + Math.cos(a1) * 320, h / 2 + Math.sin(a1) * 320);
+            ctx.lineTo(w / 2 + Math.cos(a2) * 320, h / 2 + Math.sin(a2) * 320);
             ctx.closePath();
             ctx.fill();
         }
 
-        // Perrita feliz en el centro
+        // Aura cálida dorada alrededor de la perrita
         const px = w / 2;
-        const py = h / 2 + 10;
-        const jump = Math.abs(Math.sin(t * 5)) * 12;
-
-        ctx.fillStyle = '#d3a77d';
+        const py = h / 2 + 15;
+        const aura = ctx.createRadialGradient(px, py, 15, px, py, 95);
+        aura.addColorStop(0, 'rgba(255, 235, 150, 0.55)');
+        aura.addColorStop(0.7, 'rgba(255, 180, 180, 0.25)');
+        aura.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = aura;
         ctx.beginPath();
-        ctx.arc(px, py - jump, 26, 0, Math.PI * 2);
+        ctx.arc(px, py, 95, 0, Math.PI * 2);
         ctx.fill();
 
-        // Orejitas alegres
-        ctx.fillStyle = '#a07855';
-        ctx.beginPath();
-        ctx.ellipse(px - 22, py - jump - 6, 8, 18, -0.3, 0, Math.PI * 2);
-        ctx.ellipse(px + 22, py - jump - 6, 8, 18, 0.3, 0, Math.PI * 2);
-        ctx.fill();
+        // Perrita de cuerpo completo sentada feliz (NO cabeza flotando sola)
+        const jump = Math.abs(Math.sin(t * 6)) * 10;
+        const tailWag = Math.sin(t * 20) * 22;
 
-        // Sonrisa kawaii
-        ctx.fillStyle = '#000000';
-        ctx.beginPath();
-        ctx.arc(px - 9, py - jump - 2, 3.5, 0, Math.PI * 2);
-        ctx.arc(px + 9, py - jump - 2, 3.5, 0, Math.PI * 2);
-        ctx.fill();
-        // Mejillas rosadas
-        ctx.fillStyle = '#ffb6c1';
-        ctx.beginPath();
-        ctx.arc(px - 16, py - jump + 6, 5, 0, Math.PI * 2);
-        ctx.arc(px + 16, py - jump + 6, 5, 0, Math.PI * 2);
-        ctx.fill();
+        this.drawChibiPuppy(ctx, px, py, 1.15, {
+            isScared: false,
+            isDirty: false,
+            isHappy: true,
+            tailWag: tailWag,
+            jump: jump
+        });
 
-        // Chispas doradas flotando alrededor
+        // Corazones y destellos flotando a su alrededor
+        const heartY = py - 70 - jump + Math.sin(t * 4) * 6;
+        ctx.font = '22px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('💖', px - 45, heartY);
+        ctx.fillText('✨', px + 45, heartY - 5);
+
         ctx.fillStyle = '#ffd125';
-        for (let i = 0; i < 8; i++) {
-            const angle = (i * Math.PI / 4) + t * 2;
-            const dist = 55 + Math.sin(t * 4 + i) * 10;
+        for (let i = 0; i < 6; i++) {
+            const angle = (i * Math.PI / 3) + t * 2.2;
+            const dist = 65 + Math.sin(t * 4 + i) * 12;
             const sx = px + Math.cos(angle) * dist;
             const sy = py + Math.sin(angle) * dist - jump;
             ctx.font = '16px sans-serif';

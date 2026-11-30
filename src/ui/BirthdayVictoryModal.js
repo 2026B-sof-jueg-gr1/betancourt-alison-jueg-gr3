@@ -1,10 +1,11 @@
 import { audio } from '../core/AudioManager.js';
 import { gameState } from '../core/GameState.js';
+import { modalQueue } from './ModalQueue.js';
 
 /**
  * BirthdayVictoryModal - Gran Final de Cumpleaños y Promesa Cumplida a Pochis
  * Se activa al completar los 3 sellos del carnet veterinario y alcanzar el 100% de Vínculo.
- * Incluye ambientación festiva, confeti pastel, mensaje emotivo y Modo Libre.
+ * Se procesa a través de ModalQueue para nunca solaparse con ResultsModal ni con otros diálogos.
  */
 export class BirthdayVictoryModal {
     constructor() {
@@ -28,6 +29,10 @@ export class BirthdayVictoryModal {
     }
 
     open() {
+        modalQueue.enqueue(this, []);
+    }
+
+    openDirect() {
         if (!this.container) return;
         this.container.classList.remove('hidden');
         audio.playFanfare();
@@ -38,6 +43,7 @@ export class BirthdayVictoryModal {
         if (!this.container) return;
         this.container.classList.add('hidden');
         this.stopConfetti();
+        modalQueue.notifyClosed(this);
     }
 
     finishAndFreeplay() {

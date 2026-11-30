@@ -1,14 +1,9 @@
 import { audio } from '../core/AudioManager.js';
 import { gameState } from '../core/GameState.js';
+import { modalQueue } from './ModalQueue.js';
 
 /**
  * PauseModal - Menú de Pausa accesible por botón o tecla ESC
- * Opciones:
- * - Continuar partida
- * - Ver Carnet de Vacunas
- * - Cómo Jugar (instrucciones)
- * - Alternar Audio / Silencio
- * - Reiniciar Partida (con confirmación de seguridad)
  */
 export class PauseModal {
     constructor(vaccinationModal, instructionsModal) {
@@ -69,10 +64,9 @@ export class PauseModal {
         // Manejo de tecla Escape
         window.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
-                // Si hay otro modal abierto, priorizar cerrarlo; si no, abrir/cerrar pausa
                 const anyModalOpen = document.querySelector('.modal-overlay:not(.hidden)');
                 if (anyModalOpen && anyModalOpen !== this.container) {
-                    return; // El otro modal maneja su escape
+                    return;
                 }
                 this.toggle();
             }
@@ -88,6 +82,10 @@ export class PauseModal {
     }
 
     open() {
+        modalQueue.enqueue(this, [], true);
+    }
+
+    openDirect() {
         if (!this.container) return;
         this.isOpen = true;
         this.container.classList.remove('hidden');
@@ -100,6 +98,7 @@ export class PauseModal {
         this.isOpen = false;
         this.container.classList.add('hidden');
         audio.playClick();
+        modalQueue.notifyClosed(this);
     }
 
     updateAudioButtonText(isMuted) {

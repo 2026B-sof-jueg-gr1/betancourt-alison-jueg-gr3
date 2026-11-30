@@ -48,9 +48,14 @@ export class CatchGameScene extends Phaser.Scene {
             this.add.circle(i, height - 70 + Phaser.Math.Between(-6, 8), 2, 0xffd125);
         }
 
-        // 2. Perrita controlable
+        // 2. Perrita controlable con física activa
         this.puppy = new Puppy(this, width / 2, height - 75);
-        this.puppy.setSize(90, 80);
+        this.puppy.setSize(95, 85);
+        this.physics.add.existing(this.puppy);
+        this.puppy.body.setImmovable(true);
+        this.puppy.body.setAllowGravity(false);
+        this.puppy.body.setSize(95, 85);
+        this.puppy.body.setOffset(-48, -42);
 
         // 3. Grupo de objetos que caen (pelotas, premios)
         this.itemsGroup = this.physics.add.group();
@@ -61,7 +66,7 @@ export class CatchGameScene extends Phaser.Scene {
         });
 
         // 4. Suelo de detección de fallos
-        this.ground = this.add.rectangle(width / 2, height - 20, width, 20);
+        this.ground = this.add.rectangle(width / 2, height - 15, width, 30);
         this.physics.add.existing(this.ground, true);
         this.physics.add.overlap(this.ground, this.itemsGroup, (ground, item) => {
             this.missItem(item);
@@ -133,14 +138,36 @@ export class CatchGameScene extends Phaser.Scene {
             this.keyD = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
         }
 
-        // Control por movimiento táctil o mouse
-        this.input.on('pointermove', (pointer) => {
-            if (!this.isGameOver && pointer.isDown) {
+        // Control por movimiento táctil y mouse fluido
+        const movePuppyToPointer = (pointer) => {
+            if (!this.isGameOver && this.puppy) {
+                const prevX = this.puppy.x;
                 this.puppy.x = Phaser.Math.Clamp(pointer.x, 60, width - 60);
+                if (this.puppy.x > prevX + 1) {
+                    this.puppy.scaleX = 1.30;
+                } else if (this.puppy.x < prevX - 1) {
+                    this.puppy.scaleX = -1.30;
+                }
             }
-        });
+        };
+
+        this.input.on('pointermove', movePuppyToPointer);
+        this.input.on('pointerdown', movePuppyToPointer);
 
         window.activePhaserScene = this;
+
+        // Limpieza de ciclo de vida al salir del minijuego
+        this.events.once('shutdown', () => {
+            if (this.gameTimer) this.gameTimer.remove();
+            if (this.spawnTimer) this.spawnTimer.remove();
+            if (this.puppy) {
+                this.puppy.destroy();
+                this.puppy = null;
+            }
+            if (window.activePhaserScene === this) {
+                window.activePhaserScene = null;
+            }
+        });
     }
 
     spawnFallingItem() {
@@ -201,8 +228,8 @@ export class CatchGameScene extends Phaser.Scene {
         }
 
         // Animación de captura
-        this.puppy.scaleY = 0.85;
-        this.time.delayedCall(100, () => this.puppy.scaleY = 1);
+        this.puppy.scaleY = 1.15;
+        this.time.delayedCall(100, () => this.puppy.scaleY = 1.30);
 
         // Efecto visual flotante con el puntaje
         const popText = this.add.text(item.x, item.y, `+${earned}`, {
@@ -252,10 +279,10 @@ export class CatchGameScene extends Phaser.Scene {
         if (this.cursors && this.puppy) {
             if (this.cursors.left.isDown || (this.keyA && this.keyA.isDown)) {
                 this.puppy.x = Phaser.Math.Clamp(this.puppy.x - 5.5, 60, this.scale.width - 60);
-                this.puppy.scaleX = -1;
+                this.puppy.scaleX = -1.30;
             } else if (this.cursors.right.isDown || (this.keyD && this.keyD.isDown)) {
                 this.puppy.x = Phaser.Math.Clamp(this.puppy.x + 5.5, 60, this.scale.width - 60);
-                this.puppy.scaleX = 1;
+                this.puppy.scaleX = 1.30;
             }
         }
     }

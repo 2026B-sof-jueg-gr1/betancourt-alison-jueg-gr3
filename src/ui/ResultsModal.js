@@ -1,6 +1,7 @@
 import { audio } from '../core/AudioManager.js';
 import { gameState } from '../core/GameState.js';
 import { sceneManager } from '../game/SceneManager.js';
+import { modalQueue } from './ModalQueue.js';
 
 /**
  * ResultsModal - Pantalla de Resultados y Core Loop
@@ -36,6 +37,10 @@ export class ResultsModal {
     }
 
     open(gameId, score) {
+        modalQueue.enqueue(this, [gameId, score]);
+    }
+
+    openDirect(gameId, score) {
         this.currentGameId = gameId;
         const result = gameState.recordMinigameResult(gameId, score);
 
@@ -60,12 +65,12 @@ export class ResultsModal {
                 recordBadge.className = 'record-badge new-record';
                 audio.playFanfare();
             } else {
-                recordBadge.textContent = `Récord Actual: ${result.highScore} pts`;
+                recordBadge.textContent = `Récord Actual: ${gameState.data.highScores[gameId] || 0} pts`;
                 recordBadge.className = 'record-badge current-record';
             }
         }
 
-        if (pawsEl) pawsEl.textContent = `+${result.pawsEarned} 🐾`;
+        if (pawsEl) pawsEl.textContent = `+${result.pawsGain} 🐾`;
         if (bondEl) bondEl.textContent = `+${result.bondGain} ❤️`;
 
         if (this.container) {
@@ -79,6 +84,7 @@ export class ResultsModal {
         if (this.container) {
             this.container.classList.add('hidden');
         }
+        modalQueue.notifyClosed(this);
     }
 
     replayGame() {

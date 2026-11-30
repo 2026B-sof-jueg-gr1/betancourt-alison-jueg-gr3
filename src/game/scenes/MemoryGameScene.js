@@ -101,6 +101,17 @@ export class MemoryGameScene extends Phaser.Scene {
 
         window.activePhaserScene = this;
 
+        // Limpieza de ciclo de vida al salir del minijuego
+        this.events.once('shutdown', () => {
+            if (this.puppy) {
+                this.puppy.destroy();
+                this.puppy = null;
+            }
+            if (window.activePhaserScene === this) {
+                window.activePhaserScene = null;
+            }
+        });
+
         // Comenzar primera ronda
         this.time.delayedCall(1000, () => this.nextRound());
     }

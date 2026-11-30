@@ -1,5 +1,6 @@
 import { audio } from '../core/AudioManager.js';
 import { gameState } from '../core/GameState.js';
+import { modalQueue } from './ModalQueue.js';
 
 /**
  * VaccinationCardModal - Vista interactiva del Carnet Veterinario
@@ -39,6 +40,10 @@ export class VaccinationCardModal {
     }
 
     open() {
+        modalQueue.enqueue(this, []);
+    }
+
+    openDirect() {
         if (!this.container) return;
         this.container.classList.remove('hidden');
         audio.playChime();
@@ -49,6 +54,7 @@ export class VaccinationCardModal {
         if (!this.container) return;
         this.container.classList.add('hidden');
         audio.playClick();
+        modalQueue.notifyClosed(this);
     }
 
     renderContent() {

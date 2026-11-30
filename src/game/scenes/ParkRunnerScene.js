@@ -135,6 +135,19 @@ export class ParkRunnerScene extends Phaser.Scene {
         });
 
         window.activePhaserScene = this;
+
+        // Limpieza de ciclo de vida al salir del minijuego
+        this.events.once('shutdown', () => {
+            if (this.obstacleTimer) this.obstacleTimer.remove();
+            if (this.distanceTimer) this.distanceTimer.remove();
+            if (this.puppy) {
+                this.puppy.destroy();
+                this.puppy = null;
+            }
+            if (window.activePhaserScene === this) {
+                window.activePhaserScene = null;
+            }
+        });
     }
 
     jump() {
