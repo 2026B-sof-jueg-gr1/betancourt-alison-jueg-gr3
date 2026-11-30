@@ -15,55 +15,62 @@ export class BathScene extends Phaser.Scene {
         this.bathProgress = 0;
         this.isWashing = false;
 
-        // Fondo azulejos celestes
+        // 1. Fondo de azulejos celestes con degradado acuático
         const bg = this.add.graphics();
-        bg.fillStyle(0xc8e7f5, 1);
+        bg.fillGradientStyle(0xc8e7f5, 0xc8e7f5, 0xb0e0f5, 0xb0e0f5, 1);
         bg.fillRect(0, 0, width, height);
 
-        bg.lineStyle(1, 0xffffff, 0.45);
+        bg.lineStyle(1.5, 0xffffff, 0.45);
         for (let x = 0; x < width; x += 40) bg.lineBetween(x, 0, x, height);
         for (let y = 0; y < height; y += 40) bg.lineBetween(0, y, width, y);
 
-        // Suelo
-        bg.fillStyle(0xaad8ee, 1);
-        bg.fillRect(0, height - 80, width, 80);
+        // Suelo antideslizante con textura
+        bg.fillStyle(0x99d5ee, 1);
+        bg.fillRect(0, height - 85, width, 85);
+        bg.lineStyle(2, 0x82c4df, 0.5);
+        for (let x = 0; x < width; x += 30) {
+            bg.lineBetween(x, height - 85, x + 15, height);
+        }
 
         const tubX = width / 2;
         const tubY = height - 120;
+
+        // Sombra de la bañera
+        const tubShadow = this.add.ellipse(tubX, tubY + 70, 310, 30, 0x000000, 0.15);
 
         // Borde posterior de la bañera
         const tubBack = this.add.graphics();
         tubBack.fillStyle(0xdff2fb, 1);
         tubBack.fillEllipse(tubX, tubY - 20, 300, 70);
 
-        // Perrita dentro de la bañera
+        // 2. Perrita dentro de la bañera
         this.puppy = new Puppy(this, tubX, tubY - 35);
         this.puppy.on('pointerdown', () => this.scrubAt(tubX, tubY - 40));
 
-        // Agua de la bañera
+        // Agua de la bañera con transparencia y reflejo
         const water = this.add.graphics();
         water.fillStyle(0x74b9ff, 0.65);
         water.fillEllipse(tubX, tubY - 10, 270, 50);
 
-        // Porcelana frontal
+        // Porcelana frontal con relieve 2.5D
         const tubFront = this.add.graphics();
         tubFront.fillStyle(0xffffff, 1);
         tubFront.fillRoundedRect(tubX - 160, tubY - 15, 320, 80, { tl: 10, tr: 10, bl: 35, br: 35 });
         tubFront.lineStyle(3, 0xb2bec3, 0.6);
         tubFront.strokeRoundedRect(tubX - 160, tubY - 15, 320, 80, { tl: 10, tr: 10, bl: 35, br: 35 });
 
-        // Patas
+        // Patitas metálicas de la bañera
         tubFront.fillStyle(0xdfe6e9, 1);
         tubFront.fillCircle(tubX - 120, tubY + 68, 10);
         tubFront.fillCircle(tubX + 120, tubY + 68, 10);
 
-        // Espuma de borde
-        for (let i = -110; i <= 110; i += 22) {
+        // Espuma estática en el borde de la tina
+        for (let i = -110; i <= 110; i += 20) {
             const b = this.add.image(tubX + i, tubY - 15 + Phaser.Math.Between(-6, 6), 'bubble');
             b.setScale(Phaser.Math.FloatBetween(0.3, 0.55)).setAlpha(0.85);
         }
 
-        // Esponja interactiva
+        // 3. Esponja interactiva que sigue el cursor / dedo
         this.sponge = this.add.image(tubX + 120, tubY - 70, 'sponge');
         this.sponge.setInteractive({ draggable: true, useHandCursor: true });
         this.input.setDraggable(this.sponge);
@@ -73,14 +80,14 @@ export class BathScene extends Phaser.Scene {
             this.sponge.y = dragY;
 
             const dist = Phaser.Math.Distance.Between(dragX, dragY, this.puppy.x, this.puppy.y);
-            if (dist < 80) {
+            if (dist < 85) {
                 this.scrubAt(dragX, dragY);
             }
         });
 
-        // Burbujas periódicas
+        // 4. Temporizador de burbujas flotantes que se pueden reventar
         this.bubbleTimer = this.time.addEvent({
-            delay: 1400,
+            delay: 1300,
             callback: () => this.spawnFloatingBubble(),
             loop: true
         });
@@ -124,6 +131,8 @@ export class BathScene extends Phaser.Scene {
 
     scrubAt(x, y) {
         audio.playBubblePop();
+
+        // Generar espuma dinámica flotante
         for (let i = 0; i < 3; i++) {
             const foam = this.add.image(x + Phaser.Math.Between(-15, 15), y + Phaser.Math.Between(-15, 15), 'bubble');
             foam.setScale(Phaser.Math.FloatBetween(0.25, 0.45));
@@ -136,7 +145,8 @@ export class BathScene extends Phaser.Scene {
             });
         }
 
-        this.puppy.angle = (this.puppy.angle === 0 || this.puppy.angle < 0) ? 5 : -5;
+        // Reacción elástica en el cuerpo de la perrita
+        this.puppy.angle = (this.puppy.angle === 0 || this.puppy.angle < 0) ? 4 : -4;
 
         // Disparar lógica de botón esponja si está activo
         const btnSponge = document.getElementById('btn-sponge');
@@ -157,26 +167,14 @@ export class BathScene extends Phaser.Scene {
         });
     }
 
+    // Al secar: Sacudida divertida con gotitas expulsadas y destellos
     dryCelebration() {
-        audio.playSparkle();
-        this.puppy.angle = 0;
-        this.puppy.playSparkles();
-        for (let i = 0; i < 15; i++) {
-            const s = this.add.image(
-                this.puppy.x + Phaser.Math.Between(-80, 80),
-                this.puppy.y + Phaser.Math.Between(-60, 40),
-                'star'
-            );
-            s.setScale(Phaser.Math.FloatBetween(0.4, 0.9));
-            this.tweens.add({
-                targets: s,
-                scale: 0,
-                alpha: 0,
-                duration: 1000,
-                ease: 'Quad.easeOut',
-                onComplete: () => s.destroy()
-            });
-        }
+        if (!this.puppy) return;
+
+        this.puppy.shakeDry(() => {
+            gameState.recordFirstBath();
+            gameState.showMessage("¡Seca, esponjosa y con aroma a flores! ✨🐾");
+        });
     }
 
     updateAccessories() {

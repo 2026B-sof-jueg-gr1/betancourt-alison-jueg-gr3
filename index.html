@@ -109,23 +109,181 @@
             </div>
         </div>
 
+        <!-- Modal Carnet Veterinario de Vacunación Canina -->
+        <div id="vaccination-modal" class="modal-overlay hidden">
+            <div class="vaccine-card-container">
+                <div class="vaccine-header">
+                    <div class="vac-header-titles">
+                        <span class="vac-clinic-tag">🏥 Clínica Veterinaria San Roque</span>
+                        <h2>Carnet Oficial de Salud</h2>
+                    </div>
+                    <button id="vaccine-btn-close" class="btn-modal-close" aria-label="Cerrar carnet">✕</button>
+                </div>
+
+                <div class="patient-card">
+                    <div class="patient-avatar">🐾</div>
+                    <div class="patient-details">
+                        <div class="patient-row"><strong id="vac-pet-name">Perrita</strong> <span id="vac-health-status" class="health-badge">🌱 En recuperación</span></div>
+                        <div class="patient-sub" id="vac-pet-days">Día 1 de rescate y amor</div>
+                    </div>
+                    <div class="patient-paws">
+                        <span class="paws-label">Tus Huellitas:</span>
+                        <span id="vac-paws-count" class="paws-val">15 🐾</span>
+                    </div>
+                </div>
+
+                <div id="vaccine-items-list" class="vaccine-items-grid">
+                    <!-- Generado dinámicamente por VaccinationCardModal -->
+                </div>
+
+                <div id="vac-celebration-box" class="vac-celebration hidden">
+                    <div class="banner-hearts">🌟 💉 🐾 🩺 🌟</div>
+                    <h4>¡Carnet 100% Completado!</h4>
+                    <p>Tu perrita ha recibido todas sus vacunas y cuidados oficiales. ¡Ahora goza de inmunidad total, pelaje brillante y energía radiante!</p>
+                </div>
+                
+                <div class="vaccine-footer-hint">Gana Huellitas jugando a la Biblioteca, acariciando, bañando o alimentando 🐾</div>
+            </div>
+        </div>
+
+        <!-- Modal Resumen Matutino (Dormir y Despertar) -->
+        <div id="morning-modal" class="modal-overlay hidden">
+            <div class="morning-card-container">
+                <div class="morning-sun-icon">☀️ ✨</div>
+                <h2 id="morning-title">¡Buenos días!</h2>
+                <span id="morning-day-badge" class="badge-pill">🐾 Día 2 Juntos</span>
+                <p id="morning-desc" class="morning-desc-text">Pasaron una noche cálida y protegida. Tu perrita descansó acurrucada con su mantita y ha recuperado toda su energía.</p>
+                <div class="morning-bonuses">
+                    <div class="bonus-chip">⚡ Energía: 100%</div>
+                    <div class="bonus-chip">❤️ Vínculo: +5</div>
+                    <div class="bonus-chip">🐾 Huellitas: +2</div>
+                </div>
+                <button id="morning-btn-continue" class="btn primary big-btn">¡A disfrutar el día juntos! 🐾</button>
+            </div>
+        </div>
+
+        <!-- Modal de Resultados de Minijuegos y Core Loop -->
+        <div id="results-modal" class="modal-overlay hidden">
+            <div class="results-card-container">
+                <div class="results-trophy-icon">🏆 ✨</div>
+                <h2 id="results-game-title">¡Minijuego Terminado!</h2>
+                <div id="results-record-badge" class="record-badge current-record">Récord: 0 pts</div>
+                
+                <div class="results-score-box">
+                    <span class="score-label">Puntaje Obtenido</span>
+                    <div id="results-score-value" class="score-value">120 pts</div>
+                </div>
+
+                <div class="results-rewards-grid">
+                    <div class="reward-pill"><span class="reward-icon">🐾</span> <span id="results-paws-value">+10 🐾</span></div>
+                    <div class="reward-pill"><span class="reward-icon">❤️</span> <span id="results-bond-value">+5 ❤️</span></div>
+                    <div class="reward-pill"><span class="reward-icon">⚡</span> <span>-8 Energía</span></div>
+                </div>
+
+                <div class="results-actions">
+                    <button id="results-btn-replay" class="btn primary">Jugar de nuevo 🔄</button>
+                    <button id="results-btn-library" class="btn secondary">Volver a la Biblioteca 📚</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Menú de Pausa (ESC / ⏸️) -->
+        <div id="pause-modal" class="modal-overlay hidden">
+            <div class="pause-card-container">
+                <div class="pause-icon">⏸️ 🐾</div>
+                <h2>Juego en Pausa</h2>
+                <p class="pause-desc">Tómate un respiro. Tu perrita te estará esperando feliz.</p>
+                
+                <div class="pause-menu-list">
+                    <button id="pause-btn-resume" class="btn primary pause-menu-btn">▶️ Continuar Partida</button>
+                    <button id="pause-btn-vaccines" class="btn secondary pause-menu-btn">📋 Ver Carnet de Vacunas</button>
+                    <button id="pause-btn-help" class="btn secondary pause-menu-btn">❓ Cómo Jugar y Cuidados</button>
+                    <button id="pause-btn-audio" class="btn secondary pause-menu-btn">🔊 Silenciar Audio</button>
+                    <button id="pause-btn-reset" class="btn danger pause-menu-btn">🔄 Reiniciar Partida</button>
+                </div>
+                <div class="modal-footer-hint">Presiona <strong>ESC</strong> para reanudar el juego</div>
+            </div>
+        </div>
+
+        <!-- Modal de Estado Crítico / Derrota Empática -->
+        <div id="defeat-modal" class="modal-overlay hidden">
+            <div class="defeat-card-container">
+                <div class="defeat-icon">🥺 🐾 🩹</div>
+                <h2>Tu perrita se asustó y se escondió...</h2>
+                <p class="defeat-desc">
+                    Se siente abrumada por el frío y el cansancio de su pasado difícil. No te preocupes: con amor, paciencia y cuidados constantes volverá a confiar en ti y llenarse de vitalidad.
+                </p>
+                <div class="defeat-badge">❤️ ¡Nunca te rindas, ella te necesita!</div>
+                <button id="defeat-btn-recover" class="btn primary big-btn">🐾 Reintentar y Calmar con Amor</button>
+            </div>
+        </div>
+
+        <!-- Modal Gran Final de Cumpleaños (Victoria y Modo Libre) -->
+        <div id="birthday-modal" class="modal-overlay hidden">
+            <div id="birthday-confetti-layer" class="confetti-layer"></div>
+            <div class="birthday-card-container">
+                <div class="birthday-cake-icon">🎂 🎈 🐾 🌟</div>
+                <h2 class="birthday-title">¡Feliz Cumpleaños, Pequeña Valiente!</h2>
+                <div class="badge-pill celebration-badge">Capítulo 3: Inseparables 💖</div>
+                
+                <div class="birthday-story-box">
+                    <p>
+                        Hoy se cumple un año desde que Pochis partió y dejaste una promesa grabada en las estrellas: nunca abandonar a otro perrito sin importar el dolor.
+                    </p>
+                    <p>
+                        Miras a tu compañera: ya no es la cachorrita tímida y asustada de la tienda. Con su carnet de vacunas completo, su pelaje brillante y su alegría inagotable, su mirada desborda amor y gratitud eterna.
+                    </p>
+                    <div class="pochis-dedication">
+                        🌟 <em>"Promesa cumplida a Pochis. Gracias por enseñarme a amar de nuevo."</em> 🌟
+                    </div>
+                </div>
+
+                <button id="birthday-btn-freeplay" class="btn primary big-btn">🌟 Seguir jugando en Modo Libre 🐾</button>
+            </div>
+        </div>
+
         <!-- Juego Principal -->
         <div id="game-container" class="hidden">
-            <!-- Top Bar con Estadísticas y Contador de Días -->
+            <!-- Top Bar con Estadísticas, HUD de Huellitas, Vínculo, Carnet y Controles -->
             <div class="top-bar">
-                <div class="stat" title="Felicidad">
-                    <span class="icon">❤️</span>
-                    <div class="bar-bg"><div id="bar-happiness" class="bar-fill pink"></div></div>
+                <div class="top-bar-primary">
+                    <div class="top-bar-stats">
+                        <div class="stat" title="Felicidad">
+                            <span class="icon">❤️</span>
+                            <div class="bar-bg"><div id="bar-happiness" class="bar-fill pink"></div></div>
+                        </div>
+                        <div class="stat" title="Limpieza">
+                            <span class="icon">✨</span>
+                            <div class="bar-bg"><div id="bar-cleanliness" class="bar-fill blue"></div></div>
+                        </div>
+                        <div class="stat" title="Energía">
+                            <span class="icon">⚡</span>
+                            <div class="bar-bg"><div id="bar-energy" class="bar-fill yellow"></div></div>
+                        </div>
+                    </div>
+
+                    <div class="top-bar-actions">
+                        <div class="stat-paws" title="Tus Huellitas ganadas">🐾 <span id="paws-count">15</span></div>
+                        <button id="btn-open-vaccines" class="btn-badge-hud" title="Abrir Carnet Veterinario de Vacunas">
+                            📋 <span id="vaccine-badge" class="badge-tag">0/3</span>
+                        </button>
+                        <button id="btn-pause" class="btn-icon-hud" title="Pausar juego (ESC)">⏸️</button>
+                        <button id="btn-sound-toggle" class="btn-icon-hud" title="Silenciar / Activar Audio">🔊</button>
+                        <button id="btn-help" class="btn-icon-hud" title="Cómo Jugar y Ayuda">❓</button>
+                    </div>
                 </div>
-                <div class="stat" title="Limpieza">
-                    <span class="icon">✨</span>
-                    <div class="bar-bg"><div id="bar-cleanliness" class="bar-fill blue"></div></div>
+
+                <!-- Fila secundaria del HUD: Vínculo y Capítulo Activo -->
+                <div class="top-bar-bond-row">
+                    <div class="bond-info">
+                        <span class="bond-icon">💖</span>
+                        <span id="chapter-tag" class="chapter-tag">Cap. 1: Sanar y Confiar</span>
+                    </div>
+                    <div class="bar-bg bond-bar-bg" title="Vínculo Emocional">
+                        <div id="bar-bond" class="bar-fill purple"></div>
+                    </div>
+                    <div class="day-counter">Día <span id="day-num">1</span> 🐾</div>
                 </div>
-                <div class="stat" title="Energía">
-                    <span class="icon">⚡</span>
-                    <div class="bar-bg"><div id="bar-energy" class="bar-fill yellow"></div></div>
-                </div>
-                <div class="day-counter">Día: <span id="day-num">1</span> 🐾</div>
             </div>
 
             <!-- Burbuja de Mensajes y Emociones -->
@@ -136,8 +294,11 @@
 
             <!-- Pantallas de Actividades y Paneles de Control -->
             <div id="screen-room" class="game-screen active">
+                <div class="room-action-bar">
+                    <button id="btn-give-treat" class="btn action-pill">🍪 Dar Galleta Premio</button>
+                </div>
                 <div class="room-hint">
-                    <span>🐾 ¡Toca o acaricia a tu perrita en la pantalla para darle amor!</span>
+                    <span>🐾 ¡Arrastra tu dedo o mouse sobre tu perrita para acariciarla con amor continuo!</span>
                 </div>
             </div>
 
@@ -153,19 +314,82 @@
             </div>
 
             <div id="screen-wardrobe" class="game-screen hidden">
-                <div class="catalog">
-                    <h3>🎀 Camerino y Accesorios</h3>
-                    <div class="grid" id="accessories-grid">
+                <div class="catalog wardrobe-container">
+                    <div class="wardrobe-header">
+                        <h3>🎀 Camerino y Vestuario</h3>
+                        <p class="wardrobe-sub">Personaliza a tu perrita. ¡Equipar pijama antes de dormir otorga bono de Vínculo!</p>
+                    </div>
+
+                    <!-- Pestañas de categorías -->
+                    <div class="wardrobe-tabs" id="wardrobe-tabs">
+                        <button class="wardrobe-tab active" data-cat="all">Todos</button>
+                        <button class="wardrobe-tab" data-cat="body">🌙 Pijamas y Ropita</button>
+                        <button class="wardrobe-tab" data-cat="neck">🎀 Cuello y Lazos</button>
+                        <button class="wardrobe-tab" data-cat="head">🎩 Sombreros</button>
+                        <button class="wardrobe-tab" data-cat="face">🕶️ Gafas</button>
+                    </div>
+
+                    <div class="grid wardrobe-grid" id="accessories-grid">
                         <!-- Generado dinámicamente -->
                     </div>
-                    <button id="btn-remove-clothes" class="btn secondary">Quitar todo</button>
+
+                    <div class="wardrobe-actions">
+                        <button id="btn-remove-clothes" class="btn secondary">Quitar todo el vestuario 🧺</button>
+                    </div>
                 </div>
             </div>
 
+            <!-- Biblioteca de Juegos (Hub de Minijuegos) -->
             <div id="screen-play" class="game-screen hidden">
-                <div class="action-panel">
-                    <button id="btn-throw-ball" class="btn primary">🎾 Lanzar pelota de tenis</button>
-                    <div class="play-hint">También puedes arrastrar la pelota o mover a la perrita con las flechas del teclado 🐾</div>
+                <div class="games-library-hub">
+                    <div class="library-header">
+                        <h3>📚 Biblioteca de Juegos</h3>
+                        <p>¡Entrena sus reflejos, memoria y agilidad para ganar Huellitas!</p>
+                    </div>
+
+                    <div class="games-cards-grid">
+                        <!-- Tarjeta 1: Atrapa la Pelota -->
+                        <div class="game-card">
+                            <div class="game-card-icon">🎾 ✨</div>
+                            <div class="game-card-info">
+                                <h4>Atrapa la Pelota</h4>
+                                <p>Mueve a tu perrita con flechas/touch para atrapar pelotas y premios. ¡Encadena combos para multiplicar puntos!</p>
+                                <div class="game-card-stats">
+                                    <span class="game-record">🏆 Récord: <strong id="rec-catchBall">0</strong> pts</span>
+                                    <span class="game-reward">🐾 +3 a +20 Huellitas</span>
+                                </div>
+                            </div>
+                            <button class="btn primary btn-play-game" data-game="catchBall">¡Jugar Ahora! ➔</button>
+                        </div>
+
+                        <!-- Tarjeta 2: Huellitas de Memoria -->
+                        <div class="game-card">
+                            <div class="game-card-icon">🎶 🐾</div>
+                            <div class="game-card-info">
+                                <h4>Huellitas de Memoria</h4>
+                                <p>Simon Says musical con 4 huellitas pastel. Escucha las notas y repite la secuencia sin equivocarte.</p>
+                                <div class="game-card-stats">
+                                    <span class="game-record">🏆 Récord: <strong id="rec-memoryPaws">0</strong> rondas</span>
+                                    <span class="game-reward">🐾 +3 a +25 Huellitas</span>
+                                </div>
+                            </div>
+                            <button class="btn primary btn-play-game" data-game="memoryPaws">¡Jugar Ahora! ➔</button>
+                        </div>
+
+                        <!-- Tarjeta 3: Paseo en el Parque -->
+                        <div class="game-card">
+                            <div class="game-card-icon">🏃 🌳</div>
+                            <div class="game-card-info">
+                                <h4>Paseo en el Parque</h4>
+                                <p>Runner 2D con salto elástico y doble salto. Esquiva charcos de lodo y recoge ricas galletitas doradas con 3 vidas.</p>
+                                <div class="game-card-stats">
+                                    <span class="game-record">🏆 Récord: <strong id="rec-parkRunner">0</strong> pts</span>
+                                    <span class="game-reward">🐾 +3 a +30 Huellitas</span>
+                                </div>
+                            </div>
+                            <button class="btn primary btn-play-game" data-game="parkRunner">¡Jugar Ahora! ➔</button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -181,7 +405,7 @@
                 <button class="nav-btn" data-target="screen-bath"><span>🛁</span><br>Bañar</button>
                 <button class="nav-btn" data-target="screen-wardrobe"><span>👕</span><br>Vestuario</button>
                 <button class="nav-btn active" data-target="screen-room"><span>🏠</span><br>Habitación</button>
-                <button class="nav-btn" data-target="screen-play"><span>🎾</span><br>Jugar</button>
+                <button class="nav-btn" data-target="screen-play"><span>🎮</span><br>Juegos</button>
                 <button class="nav-btn" data-target="screen-sleep"><span>💤</span><br>Dormir</button>
             </nav>
         </div>

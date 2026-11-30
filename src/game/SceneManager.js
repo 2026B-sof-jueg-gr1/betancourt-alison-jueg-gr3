@@ -5,11 +5,24 @@ import { BathScene } from './scenes/BathScene.js';
 import { WardrobeScene } from './scenes/WardrobeScene.js';
 import { PlayScene } from './scenes/PlayScene.js';
 import { SleepScene } from './scenes/SleepScene.js';
+import { CatchGameScene } from './scenes/CatchGameScene.js';
+import { MemoryGameScene } from './scenes/MemoryGameScene.js';
+import { ParkRunnerScene } from './scenes/ParkRunnerScene.js';
 
 class SceneManager {
     constructor() {
         this.game = null;
         this.currentScene = 'RoomScene';
+        this.allScenes = [
+            'RoomScene',
+            'BathScene',
+            'WardrobeScene',
+            'PlayScene',
+            'SleepScene',
+            'CatchGameScene',
+            'MemoryGameScene',
+            'ParkRunnerScene'
+        ];
     }
 
     init() {
@@ -37,7 +50,17 @@ class SceneManager {
                     debug: false
                 }
             },
-            scene: [BootScene, RoomScene, BathScene, WardrobeScene, PlayScene, SleepScene],
+            scene: [
+                BootScene,
+                RoomScene,
+                BathScene,
+                WardrobeScene,
+                PlayScene,
+                SleepScene,
+                CatchGameScene,
+                MemoryGameScene,
+                ParkRunnerScene
+            ],
             backgroundColor: '#fdf6f0'
         };
 
@@ -49,9 +72,8 @@ class SceneManager {
     switchTo(sceneName) {
         if (!this.game) return;
         const sm = this.game.scene;
-        const allScenes = ['RoomScene', 'BathScene', 'WardrobeScene', 'PlayScene', 'SleepScene'];
 
-        allScenes.forEach(s => {
+        this.allScenes.forEach(s => {
             if (s !== sceneName && sm.isActive(s)) {
                 sm.stop(s);
             }
