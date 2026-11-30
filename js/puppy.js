@@ -4,8 +4,9 @@ const MESSAGES = [
     "¡Hola, humano!",
     "¡Me gusta que me acaricies!",
     "¿Jugamos?",
-    "¡Estoy feliz!",
-    "¡Eres el mejor!"
+    "¡Estoy muy feliz contigo!",
+    "¡Eres el mejor dueño del mundo!",
+    "¡Mírame qué guapo estoy!"
 ];
 
 function interactWithPuppy() {
@@ -14,20 +15,19 @@ function interactWithPuppy() {
         return;
     }
     
-    // Random animation
-    const container = document.querySelector('#screen-room .puppy-container');
-    container.style.animation = 'none';
-    container.offsetHeight; // trigger reflow
-    container.style.animation = 'bounce 0.5s';
+    // Animar en Phaser con rebote elástico y corazones
+    if (window.activePhaserScene && window.activePhaserScene.puppy) {
+        window.activePhaserScene.puppy.pet();
+    }
     
-    // Increase happiness slightly
+    // Incrementar felicidad
     updateStat('happiness', 5);
     
-    // Show random message
+    // Mensaje aleatorio
     const msg = MESSAGES[Math.floor(Math.random() * MESSAGES.length)];
     let petName = window.gameState.name;
     if (petName) {
-        showPuppyMessage(msg.replace("humano", "mi dueño favorito").replace("Guau", "Guau soy " + petName));
+        showPuppyMessage(msg.replace("humano", "mi dueño favorito").replace("Guau", "Guau, ¡soy " + petName + "!"));
     } else {
         showPuppyMessage(msg);
     }
@@ -35,31 +35,39 @@ function interactWithPuppy() {
 
 function showPuppyMessage(text) {
     const bubble = document.getElementById('puppy-message');
+    if (!bubble) return;
+    
     bubble.textContent = text;
     bubble.classList.remove('hidden');
     
-    // clear previous timeout
     if (window.messageTimeout) clearTimeout(window.messageTimeout);
     
     window.messageTimeout = setTimeout(() => {
         bubble.classList.add('hidden');
-    }, 3000);
+    }, 3200);
 }
 
 function applyAccessoriesToAll() {
     const state = window.gameState;
-    const layers = document.querySelectorAll('.accessories-layer');
     
+    // Sincronizar capas DOM si existen
+    const layers = document.querySelectorAll('.accessories-layer');
     layers.forEach(layer => {
-        layer.innerHTML = ''; // clear
-        
-        Object.values(state.accessories).forEach(accId => {
-            if (accId) {
-                const img = document.createElement('img');
-                img.src = `assets/clothes/${accId}.svg`;
-                img.className = 'accessory-img';
-                layer.appendChild(img);
-            }
-        });
+        layer.innerHTML = '';
+        if (state && state.accessories) {
+            Object.values(state.accessories).forEach(accId => {
+                if (accId) {
+                    const img = document.createElement('img');
+                    img.src = `assets/clothes/${accId}.svg`;
+                    img.className = 'accessory-img';
+                    layer.appendChild(img);
+                }
+            });
+        }
     });
+
+    // Sincronizar en tiempo real con Phaser
+    if (window.activePhaserScene && typeof window.activePhaserScene.updateAccessories === 'function') {
+        window.activePhaserScene.updateAccessories();
+    }
 }

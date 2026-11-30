@@ -7,7 +7,6 @@ function initBathroom() {
     const btnStart = document.getElementById('btn-start-bath');
     const btnSponge = document.getElementById('btn-sponge');
     const btnDry = document.getElementById('btn-dry');
-    const bubbles = document.getElementById('bath-bubbles');
     const progressContainer = document.getElementById('bath-progress');
     const bathBar = document.getElementById('bath-bar');
     
@@ -23,37 +22,41 @@ function initBathroom() {
         
         btnStart.classList.add('hidden');
         btnSponge.classList.remove('hidden');
-        bubbles.classList.remove('hidden');
         progressContainer.classList.remove('hidden');
-        showPuppyMessage("¡Hora del baño!");
+        showPuppyMessage("¡Hora del baño! Usa la esponja o frótame");
     });
     
     btnSponge.addEventListener('click', () => {
         if (!isBathing) return;
         spongeClicks++;
-        bathProgress = Math.min(100, spongeClicks * 20); // 5 clicks to finish
+        bathProgress = Math.min(100, spongeClicks * 20); // 5 clics para terminar
         bathBar.style.width = `${bathProgress}%`;
         
-        const puppy = document.getElementById('puppy-sprite-bath');
-        puppy.style.transform = `rotate(${spongeClicks % 2 === 0 ? 5 : -5}deg)`;
+        // Efecto en Phaser si la escena de baño está activa
+        if (window.activePhaserScene && typeof window.activePhaserScene.washActionFromButton === 'function') {
+            window.activePhaserScene.washActionFromButton();
+        }
         
         if (bathProgress >= 100) {
             isBathing = false;
             btnSponge.classList.add('hidden');
             btnDry.classList.remove('hidden');
-            showPuppyMessage("¡Qué limpio quedé!");
-            puppy.style.transform = 'rotate(0deg)';
+            showPuppyMessage("¡Qué limpio quedé! Sécamelo por favor");
         }
     });
     
     btnDry.addEventListener('click', () => {
         btnDry.classList.add('hidden');
-        bubbles.classList.add('hidden');
         progressContainer.classList.add('hidden');
         btnStart.classList.remove('hidden');
         
+        // Celebración de secado con estrellas en Phaser
+        if (window.activePhaserScene && typeof window.activePhaserScene.dryCelebration === 'function') {
+            window.activePhaserScene.dryCelebration();
+        }
+
         updateStat('cleanliness', 100, true);
         updateStat('happiness', 10);
-        showPuppyMessage("¡Qué rico baño!");
+        showPuppyMessage("¡Qué rico baño! Quedé brillante ✨");
     });
 }

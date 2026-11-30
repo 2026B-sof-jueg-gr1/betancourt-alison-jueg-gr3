@@ -10,10 +10,13 @@ const ACCESSORIES = [
 
 function initWardrobe() {
     const grid = document.getElementById('accessories-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
     
     ACCESSORIES.forEach(acc => {
         const card = document.createElement('div');
         card.className = 'item-card';
+        card.setAttribute('data-id', acc.id);
         card.innerHTML = `
             <div style="font-size: 2rem;">${acc.icon}</div>
             <p>${acc.name}</p>
@@ -22,19 +25,52 @@ function initWardrobe() {
         grid.appendChild(card);
     });
     
-    document.getElementById('btn-remove-clothes').addEventListener('click', () => {
-        window.gameState.accessories = { head: null, face: null, neck: null };
-        applyAccessoriesToAll();
-        saveState(window.gameState);
-    });
+    const btnRemove = document.getElementById('btn-remove-clothes');
+    if (btnRemove) {
+        btnRemove.addEventListener('click', () => {
+            window.gameState.accessories = { head: null, face: null, neck: null };
+            applyAccessoriesToAll();
+            saveState(window.gameState);
+            updateWardrobeCardStates();
+            if (window.activePhaserScene && typeof window.activePhaserScene.updateAccessories === 'function') {
+                window.activePhaserScene.updateAccessories();
+            }
+        });
+    }
+
+    updateWardrobeCardStates();
 }
 
 function equipAccessory(type, id) {
     if (window.gameState.accessories[type] === id) {
-        window.gameState.accessories[type] = null; // unequip if already equipped
+        window.gameState.accessories[type] = null; // desequipar si ya está equipado
     } else {
         window.gameState.accessories[type] = id;
     }
+    
     applyAccessoriesToAll();
     saveState(window.gameState);
+    updateWardrobeCardStates();
+    
+    // Notificar a Phaser para efectos de brillo y actualización inmediata
+    if (window.activePhaserScene) {
+        if (typeof window.activePhaserScene.onAccessoryEquipped === 'function') {
+            window.activePhaserScene.onAccessoryEquipped();
+        } else if (typeof window.activePhaserScene.updateAccessories === 'function') {
+            window.activePhaserScene.updateAccessories();
+        }
+    }
+}
+
+function updateWardrobeCardStates() {
+    const acc = window.gameState ? window.gameState.accessories : {};
+    const equipped = Object.values(acc || {});
+    document.querySelectorAll('.item-card').forEach(card => {
+        const id = card.getAttribute('data-id');
+        if (equipped.includes(id)) {
+            card.classList.add('equipped');
+        } else {
+            card.classList.remove('equipped');
+        }
+    });
 }

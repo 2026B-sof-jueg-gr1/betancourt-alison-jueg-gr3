@@ -3,8 +3,17 @@
 window.gameState = loadState();
 window.messageTimeout = null;
 
+// Mapa de correspondencia entre pantallas HTML y Escenas Phaser
+const SCENE_MAP = {
+    'screen-room': 'RoomScene',
+    'screen-bath': 'BathScene',
+    'screen-wardrobe': 'WardrobeScene',
+    'screen-play': 'PlayScene',
+    'screen-sleep': 'SleepScene'
+};
+
 document.addEventListener('DOMContentLoaded', () => {
-    // Check if new user
+    // Si ya tiene nombre registrado, arrancar juego
     if (!window.gameState.name) {
         document.getElementById('start-screen').classList.add('active');
         document.getElementById('game-container').classList.add('hidden');
@@ -12,16 +21,16 @@ document.addEventListener('DOMContentLoaded', () => {
         startGame();
     }
     
-    // Start Screen Buttons
+    // Botones de pantalla inicial
     document.getElementById('btn-start').addEventListener('click', () => {
         document.getElementById('name-modal').classList.remove('hidden');
     });
     
     document.getElementById('btn-how-to').addEventListener('click', () => {
-        alert("Cuida a tu perrito: dale de comer, báñalo, juega con él y vístele con accesorios. ¡Mantén sus estadísticas altas!");
+        alert("¡Bienvenido a Mi Perrito! Cuida a tu mascota: báñala con espuma interactiva, ponle accesorios kawaii, juega al parque lanzando la pelota con físicas, y hazlo descansar de noche. ¡Interactúa directamente en la pantalla!");
     });
     
-    // Name Modal
+    // Guardar nombre y empezar
     document.getElementById('btn-save-name').addEventListener('click', () => {
         const nameInput = document.getElementById('pet-name-input').value.trim();
         if (nameInput) {
@@ -30,41 +39,46 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('start-screen').classList.remove('active');
             document.getElementById('name-modal').classList.add('hidden');
             startGame();
-            showPuppyMessage(`¡Hola! Soy ${nameInput}`);
+            showPuppyMessage(`¡Hola! Soy tu perrito ${nameInput}`);
         }
     });
     
-    // Navigation
+    // Navegación entre actividades y cambio de escena Phaser
     const navButtons = document.querySelectorAll('.nav-btn');
     navButtons.forEach(btn => {
-        btn.addEventListener('click', (e) => {
+        btn.addEventListener('click', () => {
             const target = btn.getAttribute('data-target');
             
-            // Switch active button
+            // Botón activo
             navButtons.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             
-            // Switch screen
-            document.querySelectorAll('.game-screen').forEach(s => s.classList.add('hidden'));
-            document.querySelectorAll('.game-screen').forEach(s => s.classList.remove('active'));
+            // Alternar paneles de actividad
+            document.querySelectorAll('.game-screen').forEach(s => {
+                s.classList.add('hidden');
+                s.classList.remove('active');
+            });
             
             const targetScreen = document.getElementById(target);
-            targetScreen.classList.remove('hidden');
-            targetScreen.classList.add('active');
+            if (targetScreen) {
+                targetScreen.classList.remove('hidden');
+                targetScreen.classList.add('active');
+            }
+
+            // Cambiar de escena en Phaser 3
+            const phaserSceneName = SCENE_MAP[target];
+            if (phaserSceneName && typeof window.switchPhaserScene === 'function') {
+                window.switchPhaserScene(phaserSceneName);
+            }
         });
     });
     
-    // Room interaction
-    document.getElementById('screen-room').querySelector('.puppy-container').addEventListener('click', () => {
-        if (typeof interactWithPuppy === 'function') interactWithPuppy();
-    });
-    
-    // Init modules
+    // Inicializar módulos de interfaz
     if (typeof initBathroom === 'function') initBathroom();
     if (typeof initWardrobe === 'function') initWardrobe();
     if (typeof initActivities === 'function') initActivities();
     
-    // Set interval for natural decay
+    // Disminución natural de necesidades en el tiempo
     setInterval(() => {
         if (!isSleeping) {
             updateStat('energy', -1);
@@ -78,8 +92,16 @@ function startGame() {
     document.getElementById('game-container').classList.remove('hidden');
     document.getElementById('start-screen').classList.remove('active');
     updateAllBars();
-    document.getElementById('day-num').textContent = window.gameState.days;
+    
+    const dayEl = document.getElementById('day-num');
+    if (dayEl) dayEl.textContent = window.gameState.days;
+    
     applyAccessoriesToAll();
+
+    // Arrancar el motor Phaser 3
+    if (!window.phaserGame && typeof window.initPhaserGame === 'function') {
+        window.initPhaserGame();
+    }
 }
 
 window.updateStat = function(stat, amount, setExact = false) {
@@ -89,16 +111,20 @@ window.updateStat = function(stat, amount, setExact = false) {
         window.gameState[stat] += amount;
     }
     
-    // clamp between 0 and 100
+    // Limitar entre 0 y 100
     if (window.gameState[stat] > 100) window.gameState[stat] = 100;
     if (window.gameState[stat] < 0) window.gameState[stat] = 0;
     
     updateAllBars();
     saveState(window.gameState);
-}
+};
 
 function updateAllBars() {
-    document.getElementById('bar-happiness').style.width = window.gameState.happiness + '%';
-    document.getElementById('bar-cleanliness').style.width = window.gameState.cleanliness + '%';
-    document.getElementById('bar-energy').style.width = window.gameState.energy + '%';
+    const barH = document.getElementById('bar-happiness');
+    const barC = document.getElementById('bar-cleanliness');
+    const barE = document.getElementById('bar-energy');
+    
+    if (barH) barH.style.width = window.gameState.happiness + '%';
+    if (barC) barC.style.width = window.gameState.cleanliness + '%';
+    if (barE) barE.style.width = window.gameState.energy + '%';
 }

@@ -282,20 +282,51 @@ input, textarea {
 }
 
 /* ==========================================================================
-   PANTALLAS DE JUEGO (ACTIVIDADES)
+   ESCENARIO PHASER 3 Y PANTALLAS DE JUEGO
    ========================================================================== */
-.game-screen {
+#phaser-game-stage {
     flex: 1 1 0;
     min-height: 0;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #fdf6f0;
+}
+
+#phaser-game-stage canvas {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.game-screen {
+    flex: 0 0 auto;
+    width: 100%;
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
+    background: transparent;
+    padding: 6px 12px 10px;
+    z-index: 10;
 }
 
-.game-screen:not(.active) { display: none; }
+.game-screen:not(.active) { display: none !important; }
+
+.room-hint {
+    padding: 8px 16px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 20px;
+    font-size: clamp(0.78rem, 2.5vw, 0.88rem);
+    color: var(--dark-brown);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    text-align: center;
+}
 
 #screen-room {
     background: var(--cream) url('data:image/svg+xml;utf8,<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="2" fill="%23c69c78" opacity="0.3"/></svg>');
@@ -342,12 +373,14 @@ input, textarea {
 }
 
 .action-panel {
-    margin-top: 15px;
+    margin-top: 4px;
+    margin-bottom: 4px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    width: 85%;
-    max-width: 280px;
+    align-items: center;
+    gap: 8px;
+    width: 90%;
+    max-width: 300px;
 }
 
 #bath-progress { width: 100%; margin: 6px 0; }
@@ -373,16 +406,18 @@ input, textarea {
 }
 
 .catalog {
-    flex: 1 1 60%;
-    min-height: 0;
+    width: 100%;
+    max-width: 440px;
     background: white;
-    border-top-left-radius: 24px;
-    border-top-right-radius: 24px;
-    padding: 12px 14px;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    padding: 10px 14px;
+    max-height: 210px;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     display: flex;
     flex-direction: column;
+    box-shadow: 0 -4px 15px rgba(0,0,0,0.06);
 }
 
 .catalog h3 {
@@ -418,6 +453,13 @@ input, textarea {
 .item-card:hover, .item-card:active {
     border-color: var(--pink);
     transform: scale(0.97);
+}
+
+.item-card.equipped {
+    border-color: #ff477e !important;
+    background: #ffe6ee !important;
+    box-shadow: 0 0 10px rgba(255, 71, 126, 0.35);
+    transform: scale(1.02);
 }
 
 .item-card img { width: 36px; height: 36px; }

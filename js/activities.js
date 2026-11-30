@@ -3,79 +3,74 @@ let isSleeping = false;
 let sleepInterval;
 
 function initActivities() {
-    // Play
+    // Play (Jugar a la pelota)
     const btnThrow = document.getElementById('btn-throw-ball');
-    const ball = document.getElementById('ball');
-    const playPuppy = document.getElementById('play-puppy');
-    
-    btnThrow.addEventListener('click', () => {
-        if (window.gameState.energy < 15) {
-            showPuppyMessage("Estoy muy cansado para jugar...");
-            return;
-        }
-        
-        btnThrow.disabled = true;
-        ball.classList.remove('hidden');
-        
-        // Ball goes up and right
-        ball.style.bottom = '55%';
-        ball.style.left = '75%';
-        
-        setTimeout(() => {
-            // Puppy follows
-            playPuppy.style.left = '75%';
-            playPuppy.style.bottom = '45%';
+    if (btnThrow) {
+        btnThrow.addEventListener('click', () => {
+            if (window.gameState.energy < 15) {
+                showPuppyMessage("Estoy muy cansado para jugar... zZz");
+                return;
+            }
             
-            setTimeout(() => {
-                // Ball and puppy return
-                ball.classList.add('hidden');
-                ball.style.bottom = '20px';
-                ball.style.left = '50%';
-                
-                playPuppy.style.left = '50%';
-                playPuppy.style.bottom = '20px';
-                
-                updateStat('happiness', 15);
-                updateStat('energy', -10);
-                updateStat('cleanliness', -5);
-                
-                showPuppyMessage("¡Qué divertido!");
-                btnThrow.disabled = false;
-            }, 1000);
-        }, 500);
-    });
+            btnThrow.disabled = true;
+            
+            // Lanzamiento físico en Phaser
+            if (window.activePhaserScene && typeof window.activePhaserScene.launchBallFromButton === 'function') {
+                window.activePhaserScene.launchBallFromButton();
+            } else {
+                // Fallback de seguridad
+                setTimeout(() => {
+                    updateStat('happiness', 15);
+                    updateStat('energy', -10);
+                    updateStat('cleanliness', -5);
+                    showPuppyMessage("¡Qué divertido!");
+                    btnThrow.disabled = false;
+                }, 1500);
+            }
+        });
+    }
     
-    // Sleep
+    // Sleep (Dormir y regenerar energía)
     const btnSleep = document.getElementById('btn-sleep');
     const btnWake = document.getElementById('btn-wake');
-    const zzz = document.getElementById('zzz-anim');
-    const screenSleep = document.getElementById('screen-sleep');
     
-    btnSleep.addEventListener('click', () => {
-        isSleeping = true;
-        btnSleep.classList.add('hidden');
-        btnWake.classList.remove('hidden');
-        zzz.classList.remove('hidden');
-        
-        // Dim screen
-        screenSleep.style.background = '#1a252f';
-        
-        // Start energy recovery
-        sleepInterval = setInterval(() => {
-            if (window.gameState.energy < 100) {
-                updateStat('energy', 5);
+    if (btnSleep) {
+        btnSleep.addEventListener('click', () => {
+            isSleeping = true;
+            btnSleep.classList.add('hidden');
+            if (btnWake) btnWake.classList.remove('hidden');
+            
+            // Animación y ambiente nocturno en Phaser
+            if (window.activePhaserScene && typeof window.activePhaserScene.startSleep === 'function') {
+                window.activePhaserScene.startSleep();
             }
-        }, 2000);
-    });
+            
+            // Recuperación gradual de energía
+            if (sleepInterval) clearInterval(sleepInterval);
+            sleepInterval = setInterval(() => {
+                if (window.gameState.energy < 100) {
+                    updateStat('energy', 5);
+                }
+            }, 2000);
+
+            showPuppyMessage("Zzz... hora de descansar");
+        });
+    }
     
-    btnWake.addEventListener('click', () => {
-        isSleeping = false;
-        btnWake.classList.add('hidden');
-        btnSleep.classList.remove('hidden');
-        zzz.classList.add('hidden');
-        
-        screenSleep.style.background = '#2c3e50';
-        clearInterval(sleepInterval);
-        showPuppyMessage("¡Buenos días!");
-    });
+    if (btnWake) {
+        btnWake.addEventListener('click', () => {
+            isSleeping = false;
+            btnWake.classList.add('hidden');
+            if (btnSleep) btnSleep.classList.remove('hidden');
+            
+            if (sleepInterval) clearInterval(sleepInterval);
+
+            // Despertar alegre en Phaser
+            if (window.activePhaserScene && typeof window.activePhaserScene.wakeUp === 'function') {
+                window.activePhaserScene.wakeUp();
+            }
+            
+            showPuppyMessage("¡Buenos días! ¡Estoy lleno de energía!");
+        });
+    }
 }

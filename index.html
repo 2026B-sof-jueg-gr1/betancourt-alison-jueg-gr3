@@ -55,21 +55,17 @@
 
             <div class="message-bubble hidden" id="puppy-message">¡Hola!</div>
 
-            <!-- Pantallas de Actividades -->
+            <!-- Escenario interactivo renderizado con motor Phaser 3 -->
+            <div id="phaser-game-stage"></div>
+
+            <!-- Pantallas de Actividades y Paneles de Control -->
             <div id="screen-room" class="game-screen active">
-                <div class="puppy-container">
-                    <img src="assets/puppy/puppy-base.svg" class="puppy-sprite" id="puppy-sprite-room" alt="Perrito">
-                    <div class="accessories-layer" id="acc-layer-room"></div>
+                <div class="room-hint">
+                    <span>🐾 ¡Toca o acaricia a tu perrito en la pantalla para darle amor!</span>
                 </div>
             </div>
 
             <div id="screen-bath" class="game-screen hidden">
-                <div class="bath-tub">
-                    <div class="puppy-container">
-                        <img src="assets/puppy/puppy-base.svg" class="puppy-sprite" id="puppy-sprite-bath" alt="Perrito">
-                        <div id="bath-bubbles" class="hidden">🛁💦🫧</div>
-                    </div>
-                </div>
                 <div class="action-panel">
                     <button id="btn-start-bath" class="btn primary">Comenzar baño</button>
                     <button id="btn-sponge" class="btn action hidden">🧽 Usar esponja</button>
@@ -81,47 +77,25 @@
             </div>
 
             <div id="screen-wardrobe" class="game-screen hidden">
-                <div class="wardrobe-split">
-                    <div class="puppy-display">
-                        <div class="puppy-container">
-                            <img src="assets/puppy/puppy-base.svg" class="puppy-sprite" id="puppy-sprite-wardrobe" alt="Perrito">
-                            <div class="accessories-layer" id="acc-layer-wardrobe"></div>
-                        </div>
+                <div class="catalog">
+                    <h3>Accesorios</h3>
+                    <div class="grid" id="accessories-grid">
+                        <!-- Generado dinámicamente -->
                     </div>
-                    <div class="catalog">
-                        <h3>Accesorios</h3>
-                        <div class="grid" id="accessories-grid">
-                            <!-- Populated by JS -->
-                        </div>
-                        <button id="btn-remove-clothes" class="btn secondary">Quitar todo</button>
-                    </div>
+                    <button id="btn-remove-clothes" class="btn secondary">Quitar todo</button>
                 </div>
             </div>
 
             <div id="screen-play" class="game-screen hidden">
-                <div class="park-area">
-                    <div class="puppy-container" id="play-puppy">
-                        <img src="assets/puppy/puppy-base.svg" class="puppy-sprite" id="puppy-sprite-play" alt="Perrito">
-                        <div class="accessories-layer" id="acc-layer-play"></div>
-                    </div>
-                    <div id="ball" class="hidden">🎾</div>
-                </div>
                 <div class="action-panel">
-                    <button id="btn-throw-ball" class="btn primary">Lanzar pelota</button>
+                    <button id="btn-throw-ball" class="btn primary">🎾 Lanzar pelota</button>
                 </div>
             </div>
 
             <div id="screen-sleep" class="game-screen hidden night-mode">
-                <div class="bedroom">
-                    <div class="moon">🌙</div>
-                    <div class="puppy-container sleep-anim">
-                        <img src="assets/puppy/puppy-sleep.svg" class="puppy-sprite" id="puppy-sprite-sleep" alt="Perrito Durmiendo">
-                        <div class="zzz hidden" id="zzz-anim">Zzz...</div>
-                    </div>
-                </div>
                 <div class="action-panel">
-                    <button id="btn-sleep" class="btn primary">Dormir</button>
-                    <button id="btn-wake" class="btn secondary hidden">Despertar</button>
+                    <button id="btn-sleep" class="btn primary">💤 Dormir</button>
+                    <button id="btn-wake" class="btn secondary hidden">☀️ Despertar</button>
                 </div>
             </div>
 
@@ -136,11 +110,7 @@
         </div>
     </div>
     
-    <script src="js/storage.js"></script>
-    <script src="js/puppy.js"></script>
-    <script src="js/bathroom.js"></script>
-    <script src="js/wardrobe.js"></script>
-    <script src="js/activities.js"></script>
-    <script src="js/main.js"></script>
+    <!-- Entrada principal de la aplicación con Vite -->
+    <script type="module" src="/src/main.js"></script>
 </body>
 </html>
