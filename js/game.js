@@ -442,8 +442,32 @@ class RoomScene extends Phaser.Scene {
             }
         });
 
+        // Controles de teclado para mover al perrito y seguimiento de cámara (Paso 4 y 5)
+        if (this.input.keyboard) {
+            this.cursors = this.input.keyboard.createCursorKeys();
+        }
+        this.cameras.main.startFollow(this.puppy, true, 0.05, 0.05);
+
         // Registrar escena activa
         window.activePhaserScene = this;
+    }
+
+    update() {
+        if (this.cursors && this.puppy && !this.puppy.isBusy) {
+            if (this.cursors.left.isDown) {
+                this.puppy.x = Phaser.Math.Clamp(this.puppy.x - 3.5, 75, this.scale.width - 75);
+                this.puppy.scaleX = -1;
+            } else if (this.cursors.right.isDown) {
+                this.puppy.x = Phaser.Math.Clamp(this.puppy.x + 3.5, 75, this.scale.width - 75);
+                this.puppy.scaleX = 1;
+            }
+            if (Phaser.Input.Keyboard.JustDown(this.cursors.up) || Phaser.Input.Keyboard.JustDown(this.cursors.space)) {
+                this.puppy.pet();
+                if (typeof window.interactWithPuppy === 'function') {
+                    window.interactWithPuppy();
+                }
+            }
+        }
     }
 
     updateAccessories() {
@@ -802,6 +826,12 @@ class PlayScene extends Phaser.Scene {
             this.launchBall(vx, vy);
         });
 
+        // Controles de teclado para mover al perrito y seguimiento de cámara (Paso 4 y 5)
+        if (this.input.keyboard) {
+            this.cursors = this.input.keyboard.createCursorKeys();
+        }
+        this.cameras.main.startFollow(this.puppy, true, 0.05, 0.05);
+
         window.activePhaserScene = this;
     }
 
@@ -812,6 +842,20 @@ class PlayScene extends Phaser.Scene {
                 c.x += 0.25;
                 if (c.x > this.scale.width + 80) c.x = -80;
             });
+        }
+
+        // Control de movimiento del perrito con flechas del teclado (Paso 4 y 5)
+        if (this.cursors && !this.isFetching && this.puppy && !this.puppy.isBusy) {
+            if (this.cursors.left.isDown) {
+                this.puppy.x = Phaser.Math.Clamp(this.puppy.x - 4, 75, this.scale.width - 75);
+                this.puppy.scaleX = -1;
+            } else if (this.cursors.right.isDown) {
+                this.puppy.x = Phaser.Math.Clamp(this.puppy.x + 4, 75, this.scale.width - 75);
+                this.puppy.scaleX = 1;
+            }
+            if (Phaser.Input.Keyboard.JustDown(this.cursors.up) || Phaser.Input.Keyboard.JustDown(this.cursors.space)) {
+                this.puppy.pet();
+            }
         }
     }
 
