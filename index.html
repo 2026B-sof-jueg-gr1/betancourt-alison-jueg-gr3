@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#fdf6f0">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>Mi Perrito - Mascota Virtual | Phaser 4 - ISWD823</title>
+  <script type="module" crossorigin src="./assets/index-Avk8pt4K.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C9M29QVD.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Pantalla de Inicio -->
+        <div id="start-screen" class="screen active">
+            <h1 class="title">Mi Perrito</h1>
+            <div class="puppy-illustration title-puppy-box">
+                <img src="./assets/puppy-base-BKHZlP17.svg" alt="Perrito" class="animated-puppy">
+                <div class="sparkle-stars">
+                    <span class="star-float s1">✨</span>
+                    <span class="star-float s2">🌟</span>
+                    <span class="star-float s3">💖</span>
+                </div>
+            </div>
+            <p class="subtitle">¡Tu nueva compañera de vida te está esperando con amor!</p>
+            <div class="buttons">
+                <button id="btn-start" class="btn primary">Comenzar Historia ✨</button>
+                <button id="btn-how-to" class="btn secondary">Cómo Jugar 📖</button>
+                <div id="replay-prologue-container" class="hidden">
+                    <button id="btn-replay-prologue" class="btn text-link">✨ Revivir "La Promesa de Pochis"</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prólogo Narrativo Interactivo ("La Promesa de Pochis") -->
+        <div id="prologue-modal" class="modal-overlay hidden">
+            <div class="prologue-container">
+                <div class="prologue-header">
+                    <span class="prologue-tag">🐾 Historia Original</span>
+                    <button id="prologue-btn-skip" class="btn-skip">Saltar historia ✕</button>
+                </div>
+
+                <div class="prologue-canvas-wrapper">
+                    <canvas id="prologue-canvas" width="440" height="260"></canvas>
+                </div>
+
+                <div class="prologue-card">
+                    <h3 id="prologue-title" class="prologue-title">1. La Promesa a Pochis</h3>
+                    <p id="prologue-text" class="prologue-text"></p>
+                </div>
+
+                <div class="prologue-footer">
+                    <div id="prologue-dots" class="prologue-dots"></div>
+                    <button id="prologue-btn-next" class="btn primary">Siguiente ➔</button>
+                </div>
+                <div class="prologue-hint">Presiona <strong>Espacio</strong> o <strong>Enter</strong> para avanzar • <strong>Esc</strong> para omitir</div>
+            </div>
+        </div>
+
+        <!-- Modal de Instrucciones y Cuidados (Carrusel Nielsen) -->
+        <div id="instructions-modal" class="modal-overlay hidden">
+            <div class="instructions-modal-content">
+                <div class="modal-top">
+                    <span id="inst-badge" class="badge-pill">Paso 1 de 4</span>
+                    <button id="inst-btn-close" class="btn-modal-close" aria-label="Cerrar modal">✕</button>
+                </div>
+
+                <div id="instructions-card" class="inst-slide-card">
+                    <div id="inst-icon" class="inst-icon">🛁</div>
+                    <h2 id="inst-title">Cuidados y Carnet de Vacunas</h2>
+                    <h4 id="inst-subtitle">Higiene y Salud para Sanar</h4>
+                    <p id="inst-desc">Tu perrita viene de días difíciles y necesita sentirse protegida. Entra al baño, pasa la esponja suave para generar espuma aromática y sécala con toalla para mantener su higiene al 100%.</p>
+                    <div class="inst-tip-box">
+                        <span class="tip-star">💡</span>
+                        <span id="inst-tip">Tip: Mantenerla limpia previene enfermedades y le da confianza.</span>
+                    </div>
+                </div>
+
+                <div class="inst-navigation">
+                    <button id="inst-btn-prev" class="btn inst-nav-btn">◄ Anterior</button>
+                    <div id="inst-dots" class="inst-dots"></div>
+                    <button id="inst-btn-next" class="btn primary inst-nav-btn">Siguiente ➔</button>
+                </div>
+                <div class="inst-keys-hint">Usa las <strong>flechas</strong> del teclado para cambiar de tarjeta o <strong>ESC</strong> para salir.</div>
+            </div>
+        </div>
+
+        <!-- Modal Nombre de la Perrita -->
+        <div id="name-modal" class="modal hidden">
+            <div class="modal-content name-modal-box">
+                <div class="name-heart-icon">🐾 💖</div>
+                <h2>¿Cómo se llamará tu nueva compañera?</h2>
+                <p class="name-desc">Viene de días difíciles y frío. Este nombre marcará el inicio de su nueva vida llena de felicidad y cuidados.</p>
+                
+                <div class="input-wrapper">
+                    <input type="text" id="pet-name-input" placeholder="Escribe su nombre aquí..." maxlength="12" autocomplete="off">
+                    <div id="name-error-msg" class="error-msg hidden"></div>
+                </div>
+
+                <div class="suggestions-section">
+                    <span class="suggestions-label">Sugerencias con cariño:</span>
+                    <div id="name-suggestions" class="chips-container">
+                        <!-- Chips interactivos generados dinámicamente -->
+                    </div>
+                </div>
+
+                <button id="btn-save-name" class="btn primary big-btn">¡Bienvenida a casa! 🐾</button>
+            </div>
+        </div>
+
+        <!-- Modal Carnet Veterinario de Vacunación Canina -->
+        <div id="vaccination-modal" class="modal-overlay hidden">
+            <div class="vaccine-card-container">
+                <div class="vaccine-header">
+                    <div class="vac-header-titles">
+                        <span class="vac-clinic-tag">🏥 Clínica Veterinaria San Roque</span>
+                        <h2>Carnet Oficial de Salud</h2>
+                    </div>
+                    <button id="vaccine-btn-close" class="btn-modal-close" aria-label="Cerrar carnet">✕</button>
+                </div>
+
+                <div class="patient-card">
+                    <div class="patient-avatar">🐾</div>
+                    <div class="patient-details">
+                        <div class="patient-row"><strong id="vac-pet-name">Perrita</strong> <span id="vac-health-status" class="health-badge">🌱 En recuperación</span></div>
+                        <div class="patient-sub" id="vac-pet-days">Día 1 de rescate y amor</div>
+                    </div>
+                    <div class="patient-paws">
+                        <span class="paws-label">Tus Huellitas:</span>
+                        <span id="vac-paws-count" class="paws-val">15 🐾</span>
+                    </div>
+                </div>
+
+                <div id="vaccine-items-list" class="vaccine-items-grid">
+                    <!-- Generado dinámicamente por VaccinationCardModal -->
+                </div>
+
+                <div id="vac-celebration-box" class="vac-celebration hidden">
+                    <div class="banner-hearts">🌟 💉 🐾 🩺 🌟</div>
+                    <h4>¡Carnet 100% Completado!</h4>
+                    <p>Tu perrita ha recibido todas sus vacunas y cuidados oficiales. ¡Ahora goza de inmunidad total, pelaje brillante y energía radiante!</p>
+                </div>
+                
+                <div class="vaccine-footer-hint">Gana Huellitas jugando a la Biblioteca, acariciando, bañando o alimentando 🐾</div>
+            </div>
+        </div>
+
+        <!-- Modal Resumen Matutino (Dormir y Despertar) -->
+        <div id="morning-modal" class="modal-overlay hidden">
+            <div class="morning-card-container">
+                <div class="morning-sun-icon">☀️ ✨</div>
+                <h2 id="morning-title">¡Buenos días!</h2>
+                <span id="morning-day-badge" class="badge-pill">🐾 Día 2 Juntos</span>
+                <p id="morning-desc" class="morning-desc-text">Pasaron una noche cálida y protegida. Tu perrita descansó acurrucada con su mantita y ha recuperado toda su energía.</p>
+                <div class="morning-bonuses">
+                    <div class="bonus-chip">⚡ Energía: 100%</div>
+                    <div class="bonus-chip">❤️ Vínculo: +5</div>
+                    <div class="bonus-chip">🐾 Huellitas: +2</div>
+                </div>
+                <button id="morning-btn-continue" class="btn primary big-btn">¡A disfrutar el día juntos! 🐾</button>
+            </div>
+        </div>
+
+        <!-- Modal de Resultados de Minijuegos y Core Loop -->
+        <div id="results-modal" class="modal-overlay hidden">
+            <div class="results-card-container">
+                <div class="results-trophy-icon">🏆 ✨</div>
+                <h2 id="results-game-title">¡Minijuego Terminado!</h2>
+                <div id="results-record-badge" class="record-badge current-record">Récord: 0 pts</div>
+                
+                <div class="results-score-box">
+                    <span class="score-label">Puntaje Obtenido</span>
+                    <div id="results-score-value" class="score-value">120 pts</div>
+                </div>
+
+                <div class="results-rewards-grid">
+                    <div class="reward-pill"><span class="reward-icon">🐾</span> <span id="results-paws-value">+10 🐾</span></div>
+                    <div class="reward-pill"><span class="reward-icon">❤️</span> <span id="results-bond-value">+5 ❤️</span></div>
+                    <div class="reward-pill"><span class="reward-icon">⚡</span> <span>-8 Energía</span></div>
+                </div>
+
+                <div class="results-actions">
+                    <button id="results-btn-replay" class="btn primary btn-result-action">🔄 Jugar de nuevo</button>
+                    <button id="results-btn-library" class="btn secondary btn-result-action">📚 Biblioteca</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Menú de Pausa (ESC / ⏸️) -->
+        <div id="pause-modal" class="modal-overlay hidden">
+            <div class="pause-card-container">
+                <div class="pause-icon">⏸️ 🐾</div>
+                <h2>Juego en Pausa</h2>
+                <p class="pause-desc">Tómate un respiro. Tu perrita te estará esperando feliz.</p>
+                
+                <div class="pause-menu-list">
+                    <button id="pause-btn-resume" class="btn primary pause-menu-btn">▶️ Continuar Partida</button>
+                    <button id="pause-btn-vaccines" class="btn secondary pause-menu-btn">📋 Ver Carnet de Vacunas</button>
+                    <button id="pause-btn-help" class="btn secondary pause-menu-btn">❓ Cómo Jugar y Cuidados</button>
+                    <button id="pause-btn-audio" class="btn secondary pause-menu-btn">🔊 Silenciar Audio</button>
+                    <button id="pause-btn-reset" class="btn danger pause-menu-btn">🔄 Reiniciar Partida</button>
+                </div>
+                <div class="modal-footer-hint">Presiona <strong>ESC</strong> para reanudar el juego</div>
+            </div>
+        </div>
+
+        <!-- Modal de Estado Crítico / Derrota Empática -->
+        <div id="defeat-modal" class="modal-overlay hidden">
+            <div class="defeat-card-container">
+                <div class="defeat-icon">🥺 🐾 🩹</div>
+                <h2>Tu perrita se asustó y se escondió...</h2>
+                <p class="defeat-desc">
+                    Se siente abrumada por el frío y el cansancio de su pasado difícil. No te preocupes: con amor, paciencia y cuidados constantes volverá a confiar en ti y llenarse de vitalidad.
+                </p>
+                <div class="defeat-badge">❤️ ¡Nunca te rindas, ella te necesita!</div>
+                <button id="defeat-btn-recover" class="btn primary big-btn">🐾 Reintentar y Calmar con Amor</button>
+            </div>
+        </div>
+
+        <!-- Modal Gran Final de Cumpleaños (Victoria y Modo Libre) -->
+        <div id="birthday-modal" class="modal-overlay hidden">
+            <div id="birthday-confetti-layer" class="confetti-layer"></div>
+            <div class="birthday-card-container">
+                <div class="birthday-cake-icon">🎂 🎈 🐾 🌟</div>
+                <h2 class="birthday-title">¡Feliz Cumpleaños, Pequeña Valiente!</h2>
+                <div class="badge-pill celebration-badge">Capítulo 3: Inseparables 💖</div>
+                
+                <div class="birthday-story-box">
+                    <p>
+                        Hoy se cumple un año desde que Pochis partió y dejaste una promesa grabada en las estrellas: nunca abandonar a otro perrito sin importar el dolor.
+                    </p>
+                    <p>
+                        Miras a tu compañera: ya no es la cachorrita tímida y asustada de la tienda. Con su carnet de vacunas completo, su pelaje brillante y su alegría inagotable, su mirada desborda amor y gratitud eterna.
+                    </p>
+                    <div class="pochis-dedication">
+                        🌟 <em>"Promesa cumplida a Pochis. Gracias por enseñarme a amar de nuevo."</em> 🌟
+                    </div>
+                </div>
+
+                <button id="birthday-btn-freeplay" class="btn primary big-btn">🌟 Seguir jugando en Modo Libre 🐾</button>
+            </div>
+        </div>
+
+        <!-- Modal de Celebración de Avance de Capítulo -->
+        <div id="chapter-modal" class="modal-overlay hidden">
+            <div class="chapter-card-container">
+                <div class="chapter-icon">🌟 🐾 ✨</div>
+                <div id="chapter-modal-badge" class="badge-pill celebration-badge">Capítulo 2: Volviendo a Jugar</div>
+                <h2 id="chapter-modal-title" class="chapter-title">¡Nuevo Capítulo Desbloqueado!</h2>
+                <div id="chapter-modal-desc" class="chapter-desc-box">
+                    ¡Tu perrita ha superado sus miedos iniciales! Con su baño y su carnet de vacunas al día, ahora confía plenamente en ti y está lista para explorar el mundo.
+                </div>
+                <button id="chapter-btn-continue" class="btn primary big-btn">¡A seguir compartiendo juntos! 🐾</button>
+            </div>
+        </div>
+
+        <!-- Juego Principal -->
+        <div id="game-container" class="hidden">
+            <!-- 1. HUD SUPERIOR FIJO (Barras Grandes Legibles + Vínculo/Capítulo + Controles) -->
+            <header class="hud-superior-fijo">
+                <div class="hud-row-vital-stats">
+                    <!-- 4 Barras Gruesas con Ícono y Porcentaje Visible (Estilo Pou) -->
+                    <div class="stat-box" title="Hambre">
+                        <span class="stat-icon">🍖</span>
+                        <div class="bar-bg-thick"><div id="bar-hunger" class="bar-fill orange"></div></div>
+                        <span id="val-hunger" class="stat-val">65%</span>
+                    </div>
+                    <div class="stat-box" title="Higiene">
+                        <span class="stat-icon">🫧</span>
+                        <div class="bar-bg-thick"><div id="bar-cleanliness" class="bar-fill blue"></div></div>
+                        <span id="val-cleanliness" class="stat-val">65%</span>
+                    </div>
+                    <div class="stat-box" title="Energía">
+                        <span class="stat-icon">⚡</span>
+                        <div class="bar-bg-thick"><div id="bar-energy" class="bar-fill yellow"></div></div>
+                        <span id="val-energy" class="stat-val">70%</span>
+                    </div>
+                    <div class="stat-box" title="Amor y Felicidad">
+                        <span class="stat-icon">❤️</span>
+                        <div class="bar-bg-thick"><div id="bar-happiness" class="bar-fill pink"></div></div>
+                        <span id="val-happiness" class="stat-val">60%</span>
+                    </div>
+                </div>
+
+                <!-- Fila 2: Vínculo Afectivo y Capítulo Actual (Horizontal Completa y Legible) -->
+                <div class="hud-row-chapter-bond">
+                    <span class="bond-icon" title="Vínculo Afectivo">💖</span>
+                    <span id="chapter-tag" class="chapter-badge">Cap. 1: Sanar y Confiar</span>
+                    <div class="bond-bar-bg-thick" title="Progreso del Vínculo"><div id="bar-bond" class="bar-fill purple"></div></div>
+                    <span id="val-bond" class="stat-val">15%</span>
+                </div>
+
+                <!-- Fila 3: Huellitas, Carnet de Vacunas, Día y Controles Rápidos -->
+                <div class="hud-row-controls">
+                    <div class="hud-paws-badge" title="Tus Huellitas ganadas">🐾 <span id="paws-count">15</span></div>
+                    <button id="btn-open-vaccines" class="hud-btn-pill" title="Abrir Carnet Veterinario de Vacunas">
+                        📋 <span id="vaccine-badge" class="badge-tag">0/3</span>
+                    </button>
+                    <div class="day-badge-pill" title="Día actual en casa">Día <span id="day-num">1</span></div>
+                    <div class="hud-controls-spacer"></div>
+                    <button id="btn-pause" class="hud-circle-btn" title="Pausar juego (ESC)">⏸️</button>
+                    <button id="btn-sound-toggle" class="hud-circle-btn" title="Silenciar / Activar Audio">🔊</button>
+                    <button id="btn-help" class="hud-circle-btn" title="Cómo Jugar y Ayuda">❓</button>
+                </div>
+            </header>
+
+            <!-- 2. ESCENARIO CENTRAL FIJO (Todas las escenas ocupan exactamente este mismo espacio sin empujar nada) -->
+            <main class="escenario-central-fijo" id="central-stage">
+                <!-- Lienzo interactivo Phaser 4 -->
+                <div id="phaser-game-stage"></div>
+
+                <!-- Globo de diálogo limpio de la perrita (desaparece en 3s, z-index controlado) -->
+                <div id="puppy-message" class="puppy-speech-bubble hidden">¡Hola!</div>
+
+                <!-- Capas de Control de Actividades (Overlays fijos en el fondo del escenario) -->
+                <!-- Habitación Principal -->
+                <div id="screen-room" class="room-overlay active">
+                    <div class="room-hint-pill">
+                        <span>🐾 ¡Acaríciala tocando o arrastrando tu dedo/cursor sobre ella con amor!</span>
+                    </div>
+                </div>
+
+                <!-- Pestaña Comida (Cocina Interactiva Estilo Pou) -->
+                <div id="screen-kitchen" class="room-overlay hidden">
+                    <div class="kitchen-food-tray">
+                        <div class="tray-title">🥣 Menú de Comida</div>
+                        <div class="food-items-row" id="food-items-row">
+                            <!-- Tarjetas generadas dinámicamente en main.js -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Baño y Limpieza -->
+                <div id="screen-bath" class="room-overlay hidden">
+                    <div class="bath-controls-bar">
+                        <button id="btn-start-bath" class="btn primary">🛁 Comenzar baño</button>
+                        <button id="btn-sponge" class="btn action hidden">🧽 Enjabonar</button>
+                        <div id="bath-progress" class="hidden">
+                            <div class="bar-bg-thick"><div id="bath-bar" class="bar-fill blue"></div></div>
+                        </div>
+                        <button id="btn-dry" class="btn secondary hidden">Secar suavemente ✨</button>
+                    </div>
+                </div>
+
+                <!-- Vestuario y Camerino -->
+                <div id="screen-wardrobe" class="room-overlay hidden">
+                    <div class="wardrobe-panel">
+                        <div class="wardrobe-tabs-bar" id="wardrobe-tabs">
+                            <button class="w-tab" data-cat="body">🌙 Pijamas</button>
+                            <button class="w-tab" data-cat="ribbon">🎀 Lazos</button>
+                            <button class="w-tab" data-cat="head">🎩 Gorros</button>
+                            <button class="w-tab" data-cat="face">🕶️ Gafas</button>
+                            <button class="w-tab active" data-cat="all">Todos</button>
+                        </div>
+                        <div class="wardrobe-items-grid" id="accessories-grid"></div>
+                        <div class="wardrobe-footer">
+                            <button id="btn-remove-clothes" class="wardrobe-btn-clear">🧺 Quitar todo el vestuario</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Biblioteca de Juegos (Hub de Minijuegos) -->
+                <div id="screen-play" class="room-overlay hidden">
+                    <div class="games-hub-panel">
+                        <div class="games-hub-header">
+                            <h3>📚 Biblioteca de Juegos</h3>
+                            <p>¡Entrena sus reflejos, memoria y agilidad para ganar Huellitas!</p>
+                        </div>
+
+                        <div class="games-cards-list">
+                            <!-- Minijuego 1: Atrapa la Pelota -->
+                            <div class="game-hub-card">
+                                <div class="game-card-icon">🎾 ✨</div>
+                                <div class="game-card-info">
+                                    <h4>Atrapa la Pelota</h4>
+                                    <p>Mueve a tu perrita con flechas o touch para atrapar pelotas y premios. ¡Encadena combos!</p>
+                                    <div class="game-card-stats">
+                                        <span class="game-record">🏆 Récord: <strong id="rec-catchBall">0</strong> pts</span>
+                                        <span class="game-reward">🐾 +3 a +20 Huellitas</span>
+                                    </div>
+                                </div>
+                                <button class="btn primary btn-play-game" data-game="catchBall">¡Jugar! ➔</button>
+                            </div>
+
+                            <!-- Minijuego 2: Huellitas de Memoria -->
+                            <div class="game-hub-card">
+                                <div class="game-card-icon">🎶 🐾</div>
+                                <div class="game-card-info">
+                                    <h4>Huellitas de Memoria</h4>
+                                    <p>Simon Says musical con 4 huellitas pastel. Escucha las notas y repite la melodía.</p>
+                                    <div class="game-card-stats">
+                                        <span class="game-record">🏆 Récord: <strong id="rec-memoryPaws">0</strong> rondas</span>
+                                        <span class="game-reward">🐾 +3 a +25 Huellitas</span>
+                                    </div>
+                                </div>
+                                <button class="btn primary btn-play-game" data-game="memoryPaws">¡Jugar! ➔</button>
+                            </div>
+
+                            <!-- Minijuego 3: Paseo en el Parque -->
+                            <div class="game-hub-card">
+                                <div class="game-card-icon">🏃 🌳</div>
+                                <div class="game-card-info">
+                                    <h4>Paseo en el Parque</h4>
+                                    <p>Runner 2D con salto elástico y doble salto. Esquiva charcos y atrapa galletitas doradas.</p>
+                                    <div class="game-card-stats">
+                                        <span class="game-record">🏆 Récord: <strong id="rec-parkRunner">0</strong> pts</span>
+                                        <span class="game-reward">🐾 +3 a +30 Huellitas</span>
+                                    </div>
+                                </div>
+                                <button class="btn primary btn-play-game" data-game="parkRunner">¡Jugar! ➔</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dormitorio -->
+                <div id="screen-sleep" class="room-overlay hidden">
+                    <div class="sleep-controls-bar">
+                        <button id="btn-sleep" class="btn primary">💤 Acurrucar y Dormir</button>
+                        <button id="btn-wake" class="btn secondary hidden">☀️ ¡Despertar con alegría!</button>
+                    </div>
+                </div>
+            </main>
+
+            <!-- 3. BARRA DE NAVEGACIÓN INFERIOR FIJA (6 BOTONES) -->
+            <nav class="barra-navegacion-inferior-fija">
+                <button class="nav-tab-btn active" data-target="screen-room">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-label">Habitación</span>
+                </button>
+                <button class="nav-tab-btn" data-target="screen-kitchen">
+                    <span class="nav-icon">🍖</span>
+                    <span class="nav-label">Comida</span>
+                </button>
+                <button class="nav-tab-btn" data-target="screen-bath">
+                    <span class="nav-icon">🛁</span>
+                    <span class="nav-label">Baño</span>
+                </button>
+                <button class="nav-tab-btn" data-target="screen-wardrobe">
+                    <span class="nav-icon">👗</span>
+                    <span class="nav-label">Vestuario</span>
+                </button>
+                <button class="nav-tab-btn" data-target="screen-play">
+                    <span class="nav-icon">🎮</span>
+                    <span class="nav-label">Jugar</span>
+                </button>
+                <button class="nav-tab-btn" data-target="screen-sleep">
+                    <span class="nav-icon">💤</span>
+                    <span class="nav-label">Dormir</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Módulo maestro Vite (empaquetado moderno y relativo) -->
+</body>
+</html>

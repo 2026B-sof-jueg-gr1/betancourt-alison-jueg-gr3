@@ -1,0 +1,78 @@
+# ==============================================================================
+# Git Ignore - Mi Perrito (Mascota Virtual) | Phaser 4 + Vite
+# Industry Standard Configuration for Node.js / Vite / Web Game Projects
+# ==============================================================================
+
+# Dependencias de paquetes
+node_modules/
+.pnp
+.pnp.js
+
+# Salidas de compilación y empaquetado (Build & Distribution)
+dist/
+dist-ssr/
+build/
+*.local
+*.zip
+*.tar.gz
+*.rar
+
+# Registros y Logs de depuración
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Caché de herramientas y compiladores
+.vite/
+.npm/
+.eslintcache
+.stylelintcache
+.rpt2_cache/
+.rts2_cache_cjs/
+.rts2_cache_es/
+.rts2_cache_umd/
+.tsbuildinfo
+
+# Variables de entorno y credenciales locales
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Archivos del sistema operativo
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# Editores y Entornos de Desarrollo (IDEs)
+.idea/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+*.sublime-project
+
+# Visual Studio Code (preservando configuraciones compartidas del equipo si existen)
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Archivos temporales de edición
+*~
+*.swp
+*.swo
+*.tmp
