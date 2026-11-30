@@ -8,77 +8,153 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <title>Mi Perrito - Mascota Virtual | Phaser 4 - ISWD823</title>
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
     <div id="app">
         <!-- Pantalla de Inicio -->
         <div id="start-screen" class="screen active">
             <h1 class="title">Mi Perrito</h1>
-            <div class="puppy-illustration">
-                <img src="assets/puppy/puppy-base.svg" alt="Perrito">
+            <div class="puppy-illustration title-puppy-box">
+                <img src="./assets/puppy/puppy-base.svg" alt="Perrito" class="animated-puppy">
+                <div class="sparkle-stars">
+                    <span class="star-float s1">✨</span>
+                    <span class="star-float s2">🌟</span>
+                    <span class="star-float s3">💖</span>
+                </div>
             </div>
-            <p class="subtitle">¡Tu nuevo mejor amigo te está esperando!</p>
+            <p class="subtitle">¡Tu nueva compañera de vida te está esperando con amor!</p>
             <div class="buttons">
-                <button id="btn-start" class="btn primary">Comenzar</button>
-                <button id="btn-how-to" class="btn secondary">Cómo jugar</button>
+                <button id="btn-start" class="btn primary">Comenzar Historia ✨</button>
+                <button id="btn-how-to" class="btn secondary">Cómo Jugar 📖</button>
+                <div id="replay-prologue-container" class="hidden">
+                    <button id="btn-replay-prologue" class="btn text-link">✨ Revivir "La Promesa de Pochis"</button>
+                </div>
             </div>
         </div>
 
-        <!-- Modal Nombre -->
+        <!-- Prólogo Narrativo Interactivo ("La Promesa de Pochis") -->
+        <div id="prologue-modal" class="modal-overlay hidden">
+            <div class="prologue-container">
+                <div class="prologue-header">
+                    <span class="prologue-tag">🐾 Historia Original</span>
+                    <button id="prologue-btn-skip" class="btn-skip">Saltar historia ✕</button>
+                </div>
+
+                <div class="prologue-canvas-wrapper">
+                    <canvas id="prologue-canvas" width="440" height="260"></canvas>
+                </div>
+
+                <div class="prologue-card">
+                    <h3 id="prologue-title" class="prologue-title">1. La Promesa a Pochis</h3>
+                    <p id="prologue-text" class="prologue-text"></p>
+                </div>
+
+                <div class="prologue-footer">
+                    <div id="prologue-dots" class="prologue-dots"></div>
+                    <button id="prologue-btn-next" class="btn primary">Siguiente ➔</button>
+                </div>
+                <div class="prologue-hint">Presiona <strong>Espacio</strong> o <strong>Enter</strong> para avanzar • <strong>Esc</strong> para omitir</div>
+            </div>
+        </div>
+
+        <!-- Modal de Instrucciones y Cuidados (Carrusel Nielsen) -->
+        <div id="instructions-modal" class="modal-overlay hidden">
+            <div class="instructions-modal-content">
+                <div class="modal-top">
+                    <span id="inst-badge" class="badge-pill">Paso 1 de 4</span>
+                    <button id="inst-btn-close" class="btn-modal-close" aria-label="Cerrar modal">✕</button>
+                </div>
+
+                <div id="instructions-card" class="inst-slide-card">
+                    <div id="inst-icon" class="inst-icon">🛁</div>
+                    <h2 id="inst-title">Cuidados y Carnet de Vacunas</h2>
+                    <h4 id="inst-subtitle">Higiene y Salud para Sanar</h4>
+                    <p id="inst-desc">Tu perrita viene de días difíciles y necesita sentirse protegida. Entra al baño, pasa la esponja suave para generar espuma aromática y sécala con toalla para mantener su higiene al 100%.</p>
+                    <div class="inst-tip-box">
+                        <span class="tip-star">💡</span>
+                        <span id="inst-tip">Tip: Mantenerla limpia previene enfermedades y le da confianza.</span>
+                    </div>
+                </div>
+
+                <div class="inst-navigation">
+                    <button id="inst-btn-prev" class="btn inst-nav-btn">◄ Anterior</button>
+                    <div id="inst-dots" class="inst-dots"></div>
+                    <button id="inst-btn-next" class="btn primary inst-nav-btn">Siguiente ➔</button>
+                </div>
+                <div class="inst-keys-hint">Usa las <strong>flechas</strong> del teclado para cambiar de tarjeta o <strong>ESC</strong> para salir.</div>
+            </div>
+        </div>
+
+        <!-- Modal Nombre de la Perrita -->
         <div id="name-modal" class="modal hidden">
-            <div class="modal-content">
-                <h2>¿Cómo quieres llamar a tu perrito?</h2>
-                <input type="text" id="pet-name-input" placeholder="Nombre..." maxlength="12">
-                <button id="btn-save-name" class="btn primary">¡Vamos a jugar!</button>
+            <div class="modal-content name-modal-box">
+                <div class="name-heart-icon">🐾 💖</div>
+                <h2>¿Cómo se llamará tu nueva compañera?</h2>
+                <p class="name-desc">Viene de días difíciles y frío. Este nombre marcará el inicio de su nueva vida llena de felicidad y cuidados.</p>
+                
+                <div class="input-wrapper">
+                    <input type="text" id="pet-name-input" placeholder="Escribe su nombre aquí..." maxlength="12" autocomplete="off">
+                    <div id="name-error-msg" class="error-msg hidden"></div>
+                </div>
+
+                <div class="suggestions-section">
+                    <span class="suggestions-label">Sugerencias con cariño:</span>
+                    <div id="name-suggestions" class="chips-container">
+                        <!-- Chips interactivos generados dinámicamente -->
+                    </div>
+                </div>
+
+                <button id="btn-save-name" class="btn primary big-btn">¡Bienvenida a casa! 🐾</button>
             </div>
         </div>
 
         <!-- Juego Principal -->
         <div id="game-container" class="hidden">
-            <!-- Top Bar -->
+            <!-- Top Bar con Estadísticas y Contador de Días -->
             <div class="top-bar">
-                <div class="stat">
+                <div class="stat" title="Felicidad">
                     <span class="icon">❤️</span>
                     <div class="bar-bg"><div id="bar-happiness" class="bar-fill pink"></div></div>
                 </div>
-                <div class="stat">
+                <div class="stat" title="Limpieza">
                     <span class="icon">✨</span>
                     <div class="bar-bg"><div id="bar-cleanliness" class="bar-fill blue"></div></div>
                 </div>
-                <div class="stat">
+                <div class="stat" title="Energía">
                     <span class="icon">⚡</span>
                     <div class="bar-bg"><div id="bar-energy" class="bar-fill yellow"></div></div>
                 </div>
-                <div class="day-counter">Día: <span id="day-num">1</span></div>
+                <div class="day-counter">Día: <span id="day-num">1</span> 🐾</div>
             </div>
 
+            <!-- Burbuja de Mensajes y Emociones -->
             <div class="message-bubble hidden" id="puppy-message">¡Hola!</div>
 
-            <!-- Escenario interactivo renderizado con motor Phaser 3 -->
+            <!-- Escenario interactivo renderizado con motor Phaser 4 -->
             <div id="phaser-game-stage"></div>
 
             <!-- Pantallas de Actividades y Paneles de Control -->
             <div id="screen-room" class="game-screen active">
                 <div class="room-hint">
-                    <span>🐾 ¡Toca o acaricia a tu perrito en la pantalla para darle amor!</span>
+                    <span>🐾 ¡Toca o acaricia a tu perrita en la pantalla para darle amor!</span>
                 </div>
             </div>
 
             <div id="screen-bath" class="game-screen hidden">
                 <div class="action-panel">
-                    <button id="btn-start-bath" class="btn primary">Comenzar baño</button>
-                    <button id="btn-sponge" class="btn action hidden">🧽 Usar esponja</button>
+                    <button id="btn-start-bath" class="btn primary">🛁 Comenzar baño</button>
+                    <button id="btn-sponge" class="btn action hidden">🧽 Enjabonar</button>
                     <div id="bath-progress" class="hidden">
                         <div class="bar-bg"><div id="bath-bar" class="bar-fill blue"></div></div>
                     </div>
-                    <button id="btn-dry" class="btn secondary hidden">Secar a mi perrito</button>
+                    <button id="btn-dry" class="btn secondary hidden">Secar suavemente ✨</button>
                 </div>
             </div>
 
             <div id="screen-wardrobe" class="game-screen hidden">
                 <div class="catalog">
-                    <h3>Accesorios</h3>
+                    <h3>🎀 Camerino y Accesorios</h3>
                     <div class="grid" id="accessories-grid">
                         <!-- Generado dinámicamente -->
                     </div>
@@ -88,14 +164,15 @@
 
             <div id="screen-play" class="game-screen hidden">
                 <div class="action-panel">
-                    <button id="btn-throw-ball" class="btn primary">🎾 Lanzar pelota</button>
+                    <button id="btn-throw-ball" class="btn primary">🎾 Lanzar pelota de tenis</button>
+                    <div class="play-hint">También puedes arrastrar la pelota o mover a la perrita con las flechas del teclado 🐾</div>
                 </div>
             </div>
 
             <div id="screen-sleep" class="game-screen hidden night-mode">
                 <div class="action-panel">
-                    <button id="btn-sleep" class="btn primary">💤 Dormir</button>
-                    <button id="btn-wake" class="btn secondary hidden">☀️ Despertar</button>
+                    <button id="btn-sleep" class="btn primary">💤 Acurrucar y Dormir</button>
+                    <button id="btn-wake" class="btn secondary hidden">☀️ ¡Despertar con alegría!</button>
                 </div>
             </div>
 
@@ -109,23 +186,8 @@
             </nav>
         </div>
     </div>
-    
-    <!-- Librería del motor Phaser 4 vía CDN oficial con respaldo local -->
-    <script src="https://cdn.jsdelivr.net/npm/phaser@4/dist/phaser.min.js"></script>
-    <script>
-        if (typeof Phaser === 'undefined') {
-            document.write('<script src="js/phaser.min.js"><\\/script>');
-        }
-    </script>
 
-    <!-- Módulos del juego -->
-    <script src="js/assets.js"></script>
-    <script src="js/storage.js"></script>
-    <script src="js/game.js"></script>
-    <script src="js/puppy.js"></script>
-    <script src="js/bathroom.js"></script>
-    <script src="js/wardrobe.js"></script>
-    <script src="js/activities.js"></script>
-    <script src="js/main.js"></script>
+    <!-- Módulo maestro Vite (empaquetado moderno y relativo) -->
+    <script type="module" src="./src/main.js"></script>
 </body>
 </html>

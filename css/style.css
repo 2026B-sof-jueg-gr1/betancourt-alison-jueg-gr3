@@ -746,3 +746,540 @@ input, textarea {
         border-bottom-left-radius: 20px;
     }
 }
+
+
+/* ==========================================================================
+   PRÓLOGO NARRATIVO ("LA PROMESA DE POCHIS") & MODALES NIELSEN
+   ========================================================================== */
+
+/* Overlay común para modales cinemáticos y de instrucciones */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    background: rgba(30, 39, 46, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 16px;
+    animation: fadeInModal 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeInModal {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* Contenedor del Prólogo */
+.prologue-container {
+    background: #ffffff;
+    width: 100%;
+    max-width: 460px;
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+    border: 3px solid #FFF3DC;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.prologue-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.prologue-tag {
+    background: #DDD2F5;
+    color: #4b3869;
+    font-size: 0.78rem;
+    font-weight: bold;
+    padding: 4px 12px;
+    border-radius: 20px;
+}
+
+.btn-skip {
+    background: transparent;
+    border: none;
+    color: #888888;
+    font-size: 0.82rem;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+
+.btn-skip:hover {
+    color: #5c4033;
+    background: #f1f2f6;
+}
+
+.prologue-canvas-wrapper {
+    width: 100%;
+    height: 220px;
+    background: #1e272e;
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.3);
+}
+
+#prologue-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.prologue-card {
+    background: #FFF3DC;
+    border-radius: 16px;
+    padding: 14px 18px;
+    border-left: 5px solid #F8C8DC;
+    min-height: 85px;
+}
+
+.prologue-title {
+    font-size: 1.05rem;
+    color: #5c4033;
+    margin-bottom: 6px;
+}
+
+.prologue-text {
+    font-size: 0.9rem;
+    color: #444444;
+    line-height: 1.45;
+    min-height: 2.8em;
+}
+
+.prologue-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 4px;
+}
+
+.prologue-dots {
+    display: flex;
+    gap: 8px;
+}
+
+.p-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #e0d0c0;
+    transition: all 0.3s;
+}
+
+.p-dot.active {
+    background: #F8C8DC;
+    transform: scale(1.35);
+    box-shadow: 0 0 8px #F8C8DC;
+}
+
+.prologue-hint, .inst-keys-hint {
+    text-align: center;
+    font-size: 0.74rem;
+    color: #888888;
+}
+
+/* ==========================================================================
+   MODAL DE INSTRUCCIONES (CARRUSEL INTERACTIVO NIELSEN)
+   ========================================================================== */
+.instructions-modal-content {
+    background: #ffffff;
+    width: 100%;
+    max-width: 440px;
+    border-radius: 24px;
+    padding: 22px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+    border: 3px solid #C8E7F5;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.modal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.badge-pill {
+    background: #A8E6CF;
+    color: #205c43;
+    font-size: 0.8rem;
+    font-weight: bold;
+    padding: 4px 14px;
+    border-radius: 20px;
+}
+
+.btn-modal-close {
+    background: #f1f2f6;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 1rem;
+    font-weight: bold;
+    color: #5c4033;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.btn-modal-close:hover {
+    background: #F8C8DC;
+    color: #fff;
+    transform: rotate(90deg);
+}
+
+.inst-slide-card {
+    background: #fdfaf6;
+    border-radius: 18px;
+    padding: 18px;
+    text-align: center;
+    border: 2px dashed #DDD2F5;
+}
+
+.inst-icon {
+    font-size: 3rem;
+    margin-bottom: 8px;
+    animation: iconBounce 1.8s infinite ease-in-out;
+}
+
+@keyframes iconBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+.inst-slide-card h2 {
+    font-size: 1.25rem;
+    color: #5c4033;
+    margin-bottom: 4px;
+}
+
+.inst-slide-card h4 {
+    font-size: 0.9rem;
+    color: #C69C78;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.inst-slide-card p {
+    font-size: 0.88rem;
+    color: #555555;
+    line-height: 1.45;
+    margin-bottom: 12px;
+    text-align: left;
+}
+
+.inst-tip-box {
+    background: #FFF3DC;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    color: #6a4a23;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+}
+
+.inst-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.inst-nav-btn {
+    padding: 10px 18px;
+    font-size: 0.88rem;
+}
+
+.inst-dots {
+    display: flex;
+    gap: 8px;
+}
+
+.inst-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #e2d9cc;
+    border: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.inst-dot.active {
+    background: #F8C8DC;
+    transform: scale(1.3);
+    box-shadow: 0 0 6px #F8C8DC;
+}
+
+/* ==========================================================================
+   MODAL DE NOMBRE MEJORADO Y SUGERENCIAS
+   ========================================================================== */
+.name-modal-box {
+    max-width: 440px;
+    padding: 24px;
+    border: 3px solid #F8C8DC;
+    border-radius: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.name-heart-icon {
+    font-size: 2.2rem;
+    margin-bottom: 8px;
+}
+
+.name-desc {
+    font-size: 0.88rem;
+    color: #666;
+    margin-top: 6px;
+    margin-bottom: 16px;
+    line-height: 1.4;
+}
+
+.input-wrapper {
+    width: 100%;
+    margin-bottom: 12px;
+}
+
+#pet-name-input {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 16px;
+    border: 2px solid #C8E7F5;
+    font-size: 1.1rem;
+    text-align: center;
+    font-weight: bold;
+    color: #5c4033;
+    background: #fdfbf7;
+    transition: all 0.2s;
+}
+
+#pet-name-input:focus {
+    outline: none;
+    border-color: #F8C8DC;
+    box-shadow: 0 0 12px rgba(248, 200, 220, 0.6);
+}
+
+.input-error {
+    border-color: #ff7675 !important;
+    background: #fff5f5 !important;
+}
+
+.error-msg {
+    color: #d63031;
+    font-size: 0.8rem;
+    margin-top: 6px;
+    font-weight: bold;
+}
+
+.suggestions-section {
+    width: 100%;
+    margin-bottom: 18px;
+    text-align: left;
+}
+
+.suggestions-label {
+    font-size: 0.82rem;
+    color: #888;
+    margin-bottom: 6px;
+    display: block;
+}
+
+.chips-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.name-chip {
+    background: #FFF3DC;
+    border: 1px solid #ffd8a8;
+    color: #5c4033;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+.name-chip:hover {
+    background: #F8C8DC;
+    border-color: #f7a8c4;
+    transform: translateY(-2px);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+}
+
+.big-btn {
+    width: 100%;
+    padding: 14px;
+    font-size: 1.05rem;
+}
+
+.celebration-banner {
+    margin-top: 14px;
+    background: #A8E6CF;
+    border-radius: 14px;
+    padding: 12px;
+    color: #1b4d3e;
+    animation: bounceIn 0.5s ease;
+}
+
+.banner-hearts {
+    font-size: 1.4rem;
+    margin-bottom: 4px;
+}
+
+@keyframes bounceIn {
+    0% { transform: scale(0.6); opacity: 0; }
+    70% { transform: scale(1.08); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* ==========================================================================
+   MICROINTERACCIONES PANTALLA DE INICIO
+   ========================================================================== */
+.title-puppy-box {
+    position: relative;
+    display: inline-block;
+}
+
+.animated-puppy {
+    animation: puppyIdleBreathing 3.2s infinite ease-in-out;
+}
+
+@keyframes puppyIdleBreathing {
+    0%, 100% { transform: scale(1) translateY(0); }
+    50% { transform: scale(1.04, 0.97) translateY(-6px); }
+}
+
+.sparkle-stars {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.star-float {
+    position: absolute;
+    animation: starTwinkle 2.4s infinite ease-in-out;
+}
+
+.s1 { top: -10px; left: 10px; font-size: 1.4rem; animation-delay: 0.2s; }
+.s2 { top: 20px; right: 0px; font-size: 1.2rem; animation-delay: 0.9s; }
+.s3 { bottom: 10px; left: -15px; font-size: 1.3rem; animation-delay: 1.5s; }
+
+@keyframes starTwinkle {
+    0%, 100% { transform: scale(0.7) rotate(0deg); opacity: 0.4; }
+    50% { transform: scale(1.3) rotate(20deg); opacity: 1; }
+}
+
+.btn.text-link {
+    background: transparent;
+    border: none;
+    color: #5c4033;
+    font-size: 0.85rem;
+    text-decoration: underline;
+    cursor: pointer;
+    box-shadow: none;
+    padding: 6px;
+    margin-top: 4px;
+}
+
+.btn.text-link:hover {
+    color: #e84393;
+}
+
+.pulse-subtle {
+    animation: subtleGlow 2.5s infinite ease-in-out;
+}
+
+@keyframes subtleGlow {
+    0%, 100% { box-shadow: 0 4px 10px rgba(248, 200, 220, 0.4); }
+    50% { box-shadow: 0 4px 20px rgba(248, 200, 220, 0.9); }
+}
+
+/* ==========================================================================
+   PHASER 4 CANVAS & PANELES
+   ========================================================================== */
+#phaser-game-stage {
+    width: 100%;
+    height: 520px;
+    max-height: calc(100vh - 140px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    background: #fdf6f0;
+}
+
+#phaser-game-stage canvas {
+    border-radius: 14px;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.play-hint {
+    font-size: 0.78rem;
+    color: #555;
+    margin-top: 6px;
+}
+
+.accessory-card {
+    background: #fdfbf7;
+    border: 2px solid #e0d0c0;
+    border-radius: 14px;
+    padding: 10px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s;
+}
+
+.accessory-card:hover {
+    transform: translateY(-2px);
+    border-color: #F8C8DC;
+}
+
+.accessory-card.active {
+    background: #FFF3DC;
+    border-color: #f7a8c4;
+    box-shadow: 0 0 10px rgba(247, 168, 196, 0.5);
+}
+
+.acc-icon {
+    font-size: 1.8rem;
+}
+
+.acc-name {
+    font-size: 0.76rem;
+    color: #5c4033;
+    font-weight: 600;
+}
